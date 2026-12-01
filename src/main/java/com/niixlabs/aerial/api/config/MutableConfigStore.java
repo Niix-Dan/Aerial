@@ -1,0 +1,153 @@
+package com.niixlabs.aerial.api.config;
+
+import java.util.List;
+
+public interface MutableConfigStore {
+    GeneralConfigView general();
+
+    CameraConfigView camera();
+
+    RenderingConfigView rendering();
+
+    HudConfigView hud();
+
+    void setEnableSingleplayer(boolean value);
+
+    void setEnableMultiplayer(boolean value);
+
+    void setEnableDiveAnimation(boolean value);
+
+    void setEnableCeilingCutaway(boolean value);
+
+    void setCeilingCutawayOffset(int value);
+
+    void setCaptureRadiusChunks(int value);
+
+    void setMultiplayerMinShowcaseMillis(int value);
+
+    void setMultiplayerTargetChunks(int value);
+
+    void setMinOpenCameraY(double value);
+
+    void setOpenClearanceAboveAnchor(double value);
+
+    void setCutawayClearanceAboveAnchor(double value);
+
+    void setOpenOrbitRadius(double value);
+
+    void setCutawayOrbitRadius(double value);
+
+    void setOrbitSpeedRadPerSec(double value);
+
+    void setOrbitFov(double value);
+
+    void setDiveDurationSeconds(double value);
+
+    void setHandoffFadeStart(double value);
+
+    void setMaxDispatchPerFrame(int value);
+
+    void setMaxUploadsPerFrame(int value);
+
+    void setUndergroundDepthMargin(int value);
+
+    void setFarPlane(double value);
+
+    void setFogStart(double value);
+
+    void setFogEnd(double value);
+
+    void setUseCustomSkyColor(boolean value);
+
+    void setCustomSkyColorHex(String hex);
+
+    String getCustomSkyColorHex();
+
+    void setHudEnabled(boolean value);
+
+    void setHideHudDuringDive(boolean value);
+
+    void setHudAnchor(HudAnchor value);
+
+    void setHudOffsetX(int value);
+
+    void setHudOffsetY(int value);
+
+    void setHudPanelWidth(int value);
+
+    void setHudScale(double value);
+
+    void setHudShowBackground(boolean value);
+
+    void setHudShowBorder(boolean value);
+
+    void setBackgroundColorHex(String hex);
+
+    String getBackgroundColorHex();
+
+    void setBorderColorHex(String hex);
+
+    String getBorderColorHex();
+
+    void setBarBackgroundColorHex(String hex);
+
+    String getBarBackgroundColorHex();
+
+    void setBarFillColorHex(String hex);
+
+    String getBarFillColorHex();
+
+    void setPrimaryTextColorHex(String hex);
+
+    String getPrimaryTextColorHex();
+
+    void setSecondaryTextColorHex(String hex);
+
+    String getSecondaryTextColorHex();
+
+    void setAccentTextColorHex(String hex);
+
+    String getAccentTextColorHex();
+
+    void setCustomHeader(String value);
+
+    void setShowPhaseLabel(boolean value);
+
+    void setShowProgressBar(boolean value);
+
+    void setShowPercentage(boolean value);
+
+    void setShowChunkCounts(boolean value);
+
+    void setShowChunkRate(boolean value);
+
+    void setShowElapsedTime(boolean value);
+
+    void setShowEta(boolean value);
+
+    void setShowMemoryUsage(boolean value);
+
+    void setShowFps(boolean value);
+
+    void setShowDimension(boolean value);
+
+    void setShowCoordinates(boolean value);
+
+    void setShowTips(boolean value);
+
+    void setTipIntervalSeconds(int value);
+
+    void setTips(List<String> tips);
+
+    void resetGeneralDefaults();
+
+    void resetCameraDefaults();
+
+    void resetRenderingDefaults();
+
+    void resetHudDefaults();
+
+    void resetTelemetryDefaults();
+
+    void save();
+}

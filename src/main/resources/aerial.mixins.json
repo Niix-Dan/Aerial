@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "com.niixlabs.aerial.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "CameraMixin",
+    "ChunkStepMixin",
+    "LevelLoadingScreenAccessor",
+    "MinecraftServerMixin",
+    "ReceivingLevelScreenAccessor",
+    "StoringChunkProgressListenerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

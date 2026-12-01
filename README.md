@@ -1,4 +1,4 @@
-**TopDownLoad** is a client-side NeoForge mod for Minecraft 1.21.1 that replaces the default world loading and terrain receiving screens with a live 3D top-down view of your world as chunks generate and load.
+**Aerial** is a client-side NeoForge mod for Minecraft 1.21.1 that replaces the default world loading and terrain receiving screens with a live 3D top-down view of your world as chunks generate and load.
 
 ![Main Showcase](docs/images/showcase.gif)
 
@@ -22,7 +22,7 @@
 
 ## Configuration
 
-Access the configuration menu in-game via **Mods > TopDownLoad > Config**, or edit `config/topdownloading-client.toml` directly.
+Access the configuration menu in-game via **Mods > Aerial > Config**, or edit `config/aerial-client.toml` directly.
 
 | Tab | Options |
 | :--- | :--- |
@@ -35,4 +35,4 @@ Access the configuration menu in-game via **Mods > TopDownLoad > Config**, or ed
 ### Rotating Tips (For Modpack Creators)
 From the **Infos** tab, open the **Tips Editor** to add, edit, or reorder tips displayed during loading. You can also import and export tip lists as plain `.txt` files (one tip per line).
 
-> **Client-Side Only:** TopDownLoad is not required on servers and will not block connections to vanilla or modded multiplayer servers.
+> **Client-Side Only:** Aerial is not required on servers and will not block connections to vanilla or modded multiplayer servers.
