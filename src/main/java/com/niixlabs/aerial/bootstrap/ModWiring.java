@@ -1,15 +1,7 @@
 package com.niixlabs.aerial.bootstrap;
 
-import com.niixlabs.aerial.api.chunk.ChunkVolumeExtractor;
-import com.niixlabs.aerial.api.chunk.ChunkVolumeSink;
-import com.niixlabs.aerial.api.chunk.ChunkVolumeSource;
-import com.niixlabs.aerial.api.chunk.PlayerAnchorResolver;
-import com.niixlabs.aerial.api.chunk.PreloadedChunkScanner;
-import com.niixlabs.aerial.api.config.CameraConfigView;
-import com.niixlabs.aerial.api.config.GeneralConfigView;
-import com.niixlabs.aerial.api.config.HudConfigView;
-import com.niixlabs.aerial.api.config.MutableConfigStore;
-import com.niixlabs.aerial.api.config.RenderingConfigView;
+import com.niixlabs.aerial.api.chunk.*;
+import com.niixlabs.aerial.api.config.*;
 import com.niixlabs.aerial.client.config.NeoForgeClientConfig;
 import com.niixlabs.aerial.core.chunk.ChunkVolumeSession;
 import com.niixlabs.aerial.core.chunk.SavedPlayerAnchorResolver;

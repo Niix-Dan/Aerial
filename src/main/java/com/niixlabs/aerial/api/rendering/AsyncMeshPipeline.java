@@ -1,6 +1,7 @@
 package com.niixlabs.aerial.api.rendering;
 
 import com.niixlabs.aerial.api.chunk.ChunkVolumeSource;
+
 import java.util.List;
 
 public interface AsyncMeshPipeline extends AutoCloseable {

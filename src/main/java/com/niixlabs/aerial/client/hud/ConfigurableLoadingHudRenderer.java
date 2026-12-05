@@ -5,15 +5,16 @@ import com.niixlabs.aerial.api.config.HudConfigView;
 import com.niixlabs.aerial.api.hud.GenerationStageProgress;
 import com.niixlabs.aerial.api.hud.LoadingHudRenderer;
 import com.niixlabs.aerial.api.hud.LoadingMetricsSnapshot;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer {
     private static final int EDGE_MARGIN = 16;

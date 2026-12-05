@@ -6,6 +6,9 @@ import com.niixlabs.aerial.api.chunk.ChunkVolumeSource;
 import com.niixlabs.aerial.api.rendering.AsyncMeshPipeline;
 import com.niixlabs.aerial.api.rendering.ChunkGeometryCompiler;
 import com.niixlabs.aerial.api.rendering.CompiledChunkGeometry;
+import net.minecraft.world.level.ChunkPos;
+import org.slf4j.Logger;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -14,8 +17,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.world.level.ChunkPos;
-import org.slf4j.Logger;
 
 public final class ThreadedChunkMeshPipeline implements AsyncMeshPipeline {
     private static final Logger LOGGER = LogUtils.getLogger();

@@ -2,6 +2,12 @@
   "gui.aerial.config.title": "Aerial Configuration",
   "gui.aerial.config.reset_tab": "Reset Tab",
   "gui.aerial.config.save_exit": "Save & Exit",
+  "gui.aerial.config.preview": "Preview",
+  "gui.aerial.preview.title": "HUD Preview",
+  "gui.aerial.preview.world_hint": "Drag to orbit  |  Play Cinematic to preview the dive",
+  "gui.aerial.preview.play_cinematic": "Play Cinematic",
+  "gui.aerial.preview.reset_camera": "Reset Camera",
+  "gui.aerial.preview.back": "Back to Settings",
 
   "gui.aerial.tab.general": "General",
   "gui.aerial.tab.camera": "Camera",

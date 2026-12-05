@@ -2,12 +2,12 @@ package com.niixlabs.aerial.client.config;
 
 import com.niixlabs.aerial.api.config.HudAnchor;
 import com.niixlabs.aerial.api.config.MutableConfigStore;
-
-import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+
+import java.util.Locale;
 
 public final class AerialConfigScreen extends Screen {
     private static final int HEADER_HEIGHT = 54;
@@ -23,6 +23,18 @@ public final class AerialConfigScreen extends Screen {
         super(Component.translatable("gui.aerial.config.title"));
         this.parent = parent;
         this.config = config;
+    }
+
+    private static Component tabLabel(ConfigCategoryTab tab) {
+        return Component.translatable("gui.aerial.tab." + tab.name().toLowerCase(Locale.ROOT));
+    }
+
+    private static String anchorLabel(HudAnchor anchor) {
+        return t("gui.aerial.anchor." + anchor.name().toLowerCase(Locale.ROOT));
+    }
+
+    private static String t(String key) {
+        return Component.translatable(key).getString();
     }
 
     @Override
@@ -71,18 +83,33 @@ public final class AerialConfigScreen extends Screen {
 
     private void buildFooterButtons() {
         int y = this.height - 28;
-        int buttonWidth = 104;
-        int gap = 8;
-        int totalWidth = (buttonWidth * 2) + gap;
+        int gap = 6;
+        int buttonWidth = Math.min(104, Math.max(70, (this.width - 32 - (gap * 2)) / 3));
+        int totalWidth = (buttonWidth * 3) + (gap * 2);
         int startX = (this.width - totalWidth) / 2;
 
         addRenderableWidget(Button.builder(Component.translatable("gui.aerial.config.reset_tab"), btn -> resetCurrentTab())
                 .bounds(startX, y, buttonWidth, 20)
                 .build());
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.aerial.config.save_exit"), btn -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("gui.aerial.config.preview"), btn -> openPreview())
                 .bounds(startX + buttonWidth + gap, y, buttonWidth, 20)
                 .build());
+
+        addRenderableWidget(Button.builder(Component.translatable("gui.aerial.config.save_exit"), btn -> onClose())
+                .bounds(startX + (buttonWidth + gap) * 2, y, buttonWidth, 20)
+                .build());
+    }
+
+    private void openPreview() {
+        if (this.minecraft != null) {
+            this.minecraft.setScreen(new HudPreviewScreen(
+                    this,
+                    config.hud(),
+                    config.camera(),
+                    config.rendering()
+            ));
+        }
     }
 
     private void selectTab(ConfigCategoryTab tab) {
@@ -237,17 +264,5 @@ public final class AerialConfigScreen extends Screen {
                     }
                 }
         );
-    }
-
-    private static Component tabLabel(ConfigCategoryTab tab) {
-        return Component.translatable("gui.aerial.tab." + tab.name().toLowerCase(Locale.ROOT));
-    }
-
-    private static String anchorLabel(HudAnchor anchor) {
-        return t("gui.aerial.anchor." + anchor.name().toLowerCase(Locale.ROOT));
-    }
-
-    private static String t(String key) {
-        return Component.translatable(key).getString();
     }
 }

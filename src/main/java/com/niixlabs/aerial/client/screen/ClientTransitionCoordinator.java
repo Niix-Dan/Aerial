@@ -9,7 +9,6 @@ import com.niixlabs.aerial.api.chunk.SessionAnchor;
 import com.niixlabs.aerial.api.config.CameraConfigView;
 import com.niixlabs.aerial.api.config.GeneralConfigView;
 import com.niixlabs.aerial.api.config.RenderingConfigView;
-import com.niixlabs.aerial.client.hud.ChunkGenerationProgressTracker;
 import com.niixlabs.aerial.api.hud.LoadingHudRenderer;
 import com.niixlabs.aerial.api.hud.LoadingMetricsSnapshot;
 import com.niixlabs.aerial.api.hud.LoadingTelemetryTracker;
@@ -17,27 +16,18 @@ import com.niixlabs.aerial.api.rendering.AsyncMeshPipeline;
 import com.niixlabs.aerial.api.rendering.CompiledChunkGeometry;
 import com.niixlabs.aerial.api.rendering.WorldViewportRenderer;
 import com.niixlabs.aerial.api.transition.WorldTransitionController;
-import java.util.Optional;
-import java.util.function.Supplier;
+import com.niixlabs.aerial.client.hud.ChunkGenerationProgressTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+
+import java.util.Optional;
+import java.util.function.Supplier;
 
 public final class ClientTransitionCoordinator implements WorldTransitionController {
     private static final double MAX_DIRECT_DIVE_DIST_SQ = 96.0 * 96.0;
-
-    private enum Phase {
-        INACTIVE,
-        GENERATING,
-        JOINING,
-        MULTIPLAYER_RECEIVING,
-        DIVING,
-        COMPLETED
-    }
-
     private final ChunkVolumeSink volumeSink;
     private final ChunkVolumeSource volumeSource;
     private final ClientLoadedChunkScanner clientChunkScanner;
@@ -49,13 +39,11 @@ public final class ClientTransitionCoordinator implements WorldTransitionControl
     private final GeneralConfigView generalConfig;
     private final CameraConfigView cameraConfig;
     private final RenderingConfigView renderingConfig;
-
     private WorldViewportRenderer viewportRenderer;
     private Phase phase = Phase.INACTIVE;
     private SessionAnchor trackedCameraAnchor;
     private long lastFrameNanos;
     private boolean multiplayerAnchorSynced;
-
     public ClientTransitionCoordinator(
             ChunkVolumeSink volumeSink,
             ChunkVolumeSource volumeSource,
@@ -366,5 +354,14 @@ public final class ClientTransitionCoordinator implements WorldTransitionControl
             viewportRenderer.close();
             viewportRenderer = null;
         }
+    }
+
+    private enum Phase {
+        INACTIVE,
+        GENERATING,
+        JOINING,
+        MULTIPLAYER_RECEIVING,
+        DIVING,
+        COMPLETED
     }
 }

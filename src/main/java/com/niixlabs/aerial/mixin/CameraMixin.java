@@ -2,7 +2,6 @@ package com.niixlabs.aerial.mixin;
 
 import com.niixlabs.aerial.api.camera.CameraPose;
 import com.niixlabs.aerial.bootstrap.ClientWiring;
-import java.util.Optional;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -11,6 +10,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Optional;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {

@@ -4,8 +4,9 @@ import com.niixlabs.aerial.api.chunk.ChunkVolumeSnapshot;
 import com.niixlabs.aerial.api.chunk.LocalBlockNeighborhood;
 import com.niixlabs.aerial.api.rendering.ChunkVisibilityMask;
 import com.niixlabs.aerial.api.rendering.ChunkVisibilitySolver;
-import java.util.Arrays;
 import net.minecraft.core.BlockPos;
+
+import java.util.Arrays;
 
 public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
     private static final int MARGIN = 8;

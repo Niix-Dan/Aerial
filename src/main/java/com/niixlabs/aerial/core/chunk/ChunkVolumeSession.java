@@ -4,6 +4,9 @@ import com.niixlabs.aerial.api.chunk.ChunkVolumeSink;
 import com.niixlabs.aerial.api.chunk.ChunkVolumeSnapshot;
 import com.niixlabs.aerial.api.chunk.ChunkVolumeSource;
 import com.niixlabs.aerial.api.chunk.SessionAnchor;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -11,8 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 
 public final class ChunkVolumeSession implements ChunkVolumeSink, ChunkVolumeSource {
     private static final int REANCHOR_CLEAR_CHUNK_DISTANCE = 16;

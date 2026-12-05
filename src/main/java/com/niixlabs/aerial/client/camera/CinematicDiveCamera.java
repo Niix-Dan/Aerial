@@ -10,40 +10,44 @@ import org.joml.Vector3f;
 
 public final class CinematicDiveCamera implements WorldCamera3D {
     private final CameraConfigView config;
-
+    private final Vector3f currentDir = new Vector3f(0.0f, -1.0f, 0.0f);
+    private final Vector3f startDir = new Vector3f();
+    private final Vector3f targetDir = new Vector3f();
+    private final Vector3f tempToTarget = new Vector3f();
+    private final Vector3f tempMidDir = new Vector3f();
     private float fixedTargetY = 72.0f;
     private float fixedCameraY = 195.0f;
     private float orbitRadius = 76.0f;
     private float angleRadians;
     private boolean cutawayMode;
-
     private float currentX;
     private float currentY = 195.0f;
     private float currentZ;
     private float currentYaw;
     private float currentPitch = 58.0f;
     private float currentFov = 52.0f;
-    private final Vector3f currentDir = new Vector3f(0.0f, -1.0f, 0.0f);
-
     private boolean diving;
     private float diveElapsed;
     private float startX;
     private float startY;
     private float startZ;
     private float startFov = 52.0f;
-    private final Vector3f startDir = new Vector3f();
     private float targetX;
     private float targetY;
     private float targetZ;
     private float targetYaw;
     private float targetFov = 70.0f;
-    private final Vector3f targetDir = new Vector3f();
-
-    private final Vector3f tempToTarget = new Vector3f();
-    private final Vector3f tempMidDir = new Vector3f();
 
     public CinematicDiveCamera(CameraConfigView config) {
         this.config = config;
+    }
+
+    public void rotateOrbit(float radians) {
+        if (diving) {
+            return;
+        }
+        angleRadians += radians;
+        updateOrbitState();
     }
 
     @Override

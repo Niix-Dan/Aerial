@@ -1,10 +1,11 @@
 package com.niixlabs.aerial.api.transition;
 
 import com.niixlabs.aerial.api.camera.CameraPose;
-import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+
+import java.util.Optional;
 
 public interface WorldTransitionController {
     void beginGenerationSession();

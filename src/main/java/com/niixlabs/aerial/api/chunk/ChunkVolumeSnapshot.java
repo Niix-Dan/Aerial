@@ -37,6 +37,10 @@ public final class ChunkVolumeSnapshot {
         this.biomes = biomes;
     }
 
+    public static int chunkSize() {
+        return CHUNK_SIZE;
+    }
+
     public int chunkX() {
         return chunkX;
     }
@@ -77,9 +81,5 @@ public final class ChunkVolumeSnapshot {
         int qx = (localX >> 2) & (BIOME_GRID - 1);
         int qz = (localZ >> 2) & (BIOME_GRID - 1);
         return biomes[(qz << 2) | qx];
-    }
-
-    public static int chunkSize() {
-        return CHUNK_SIZE;
     }
 }

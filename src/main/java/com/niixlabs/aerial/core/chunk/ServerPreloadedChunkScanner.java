@@ -5,7 +5,6 @@ import com.niixlabs.aerial.api.chunk.ChunkVolumeSink;
 import com.niixlabs.aerial.api.chunk.PreloadedChunkScanner;
 import com.niixlabs.aerial.api.chunk.SessionAnchor;
 import com.niixlabs.aerial.api.config.GeneralConfigView;
-import java.util.Comparator;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
@@ -14,6 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+
+import java.util.Comparator;
 
 public final class ServerPreloadedChunkScanner implements PreloadedChunkScanner {
     private static final int PREVIEW_TICKET_RADIUS = 5;

@@ -5,26 +5,13 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.vertex.*;
 import com.niixlabs.aerial.api.camera.WorldCamera3D;
 import com.niixlabs.aerial.api.chunk.SessionAnchor;
 import com.niixlabs.aerial.api.config.RenderingConfigView;
 import com.niixlabs.aerial.api.rendering.ChunkMesh;
 import com.niixlabs.aerial.api.rendering.CompiledChunkGeometry;
 import com.niixlabs.aerial.api.rendering.WorldViewportRenderer;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -38,6 +25,12 @@ import net.minecraft.world.level.Level;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 public final class MinecraftWorldViewportRenderer implements WorldViewportRenderer {
     private static final float NEAR_PLANE = 0.5f;
@@ -80,6 +73,40 @@ public final class MinecraftWorldViewportRenderer implements WorldViewportRender
 
     @Override
     public void render(SessionAnchor anchor, WorldCamera3D camera) {
+        Window window = Minecraft.getInstance().getWindow();
+        float aspect = (float) window.getWidth() / Math.max(1.0f, (float) window.getHeight());
+        renderScene(anchor, camera, aspect);
+    }
+
+    public void renderPreviewRegion(
+            GuiGraphics guiGraphics,
+            int x,
+            int y,
+            int width,
+            int height,
+            SessionAnchor anchor,
+            WorldCamera3D camera,
+            float alpha
+    ) {
+        if (width <= 0 || height <= 0 || alpha <= 0.001f) {
+            return;
+        }
+
+        Window window = Minecraft.getInstance().getWindow();
+        double guiScale = window.getGuiScale();
+        int targetWidth = Math.max(1, (int) Math.ceil(width * guiScale));
+        int targetHeight = Math.max(1, (int) Math.ceil(height * guiScale));
+        ensureOffscreenTarget(targetWidth, targetHeight);
+        offscreenTarget.bindWrite(true);
+        try {
+            renderScene(anchor, camera, (float) targetWidth / targetHeight);
+        } finally {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+        }
+        blitOffscreen(guiGraphics, x, y, width, height, alpha);
+    }
+
+    private void renderScene(SessionAnchor anchor, WorldCamera3D camera, float aspect) {
         ensureWhiteLightmap();
 
         Matrix4f savedProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
@@ -89,8 +116,6 @@ public final class MinecraftWorldViewportRenderer implements WorldViewportRender
         FogShape savedFogShape = RenderSystem.getShaderFogShape();
         float[] savedFogColor = RenderSystem.getShaderFogColor().clone();
 
-        Window window = Minecraft.getInstance().getWindow();
-        float aspect = (float) window.getWidth() / Math.max(1.0f, (float) window.getHeight());
         projectionMatrix.identity().perspective(
                 (float) Math.toRadians(camera.fovDegrees()),
                 aspect,
@@ -163,7 +188,7 @@ public final class MinecraftWorldViewportRenderer implements WorldViewportRender
         render(anchor, camera);
         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
 
-        blitOffscreen(guiGraphics, guiWidth, guiHeight, alpha);
+        blitOffscreen(guiGraphics, 0, 0, guiWidth, guiHeight, alpha);
     }
 
     @Override
@@ -292,7 +317,14 @@ public final class MinecraftWorldViewportRenderer implements WorldViewportRender
         renderType.clearRenderState();
     }
 
-    private void blitOffscreen(GuiGraphics guiGraphics, int guiWidth, int guiHeight, float alpha) {
+    private void blitOffscreen(
+            GuiGraphics guiGraphics,
+            int x,
+            int y,
+            int width,
+            int height,
+            float alpha
+    ) {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
@@ -305,10 +337,10 @@ public final class MinecraftWorldViewportRenderer implements WorldViewportRender
         Matrix4f pose = guiGraphics.pose().last().pose();
         BufferBuilder buffer = Tesselator.getInstance()
                 .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        buffer.addVertex(pose, 0.0f, guiHeight, 0.0f).setUv(0.0f, 0.0f).setColor(1.0f, 1.0f, 1.0f, alpha);
-        buffer.addVertex(pose, guiWidth, guiHeight, 0.0f).setUv(1.0f, 0.0f).setColor(1.0f, 1.0f, 1.0f, alpha);
-        buffer.addVertex(pose, guiWidth, 0.0f, 0.0f).setUv(1.0f, 1.0f).setColor(1.0f, 1.0f, 1.0f, alpha);
-        buffer.addVertex(pose, 0.0f, 0.0f, 0.0f).setUv(0.0f, 1.0f).setColor(1.0f, 1.0f, 1.0f, alpha);
+        buffer.addVertex(pose, x, y + height, 0.0f).setUv(0.0f, 0.0f).setColor(1.0f, 1.0f, 1.0f, alpha);
+        buffer.addVertex(pose, x + width, y + height, 0.0f).setUv(1.0f, 0.0f).setColor(1.0f, 1.0f, 1.0f, alpha);
+        buffer.addVertex(pose, x + width, y, 0.0f).setUv(1.0f, 1.0f).setColor(1.0f, 1.0f, 1.0f, alpha);
+        buffer.addVertex(pose, x, y, 0.0f).setUv(0.0f, 1.0f).setColor(1.0f, 1.0f, 1.0f, alpha);
         BufferUploader.drawWithShader(buffer.buildOrThrow());
 
         RenderSystem.depthMask(true);

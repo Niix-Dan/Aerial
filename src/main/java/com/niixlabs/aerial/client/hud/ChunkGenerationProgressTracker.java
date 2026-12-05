@@ -1,12 +1,13 @@
 package com.niixlabs.aerial.client.hud;
 
 import com.niixlabs.aerial.api.hud.GenerationStageProgress;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 public final class ChunkGenerationProgressTracker {
     private static final List<Stage> STAGES = List.of(

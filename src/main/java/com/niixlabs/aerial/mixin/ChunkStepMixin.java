@@ -2,7 +2,6 @@ package com.niixlabs.aerial.mixin;
 
 import com.niixlabs.aerial.api.chunk.SessionAnchor;
 import com.niixlabs.aerial.bootstrap.ModWiring;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -13,6 +12,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.concurrent.CompletableFuture;
 
 @Mixin(ChunkStep.class)
 public abstract class ChunkStepMixin {
@@ -68,9 +69,9 @@ public abstract class ChunkStepMixin {
                     if (affectedChunk != null
                             && !affectedChunk.getPos().equals(result.getPos())
                             && ModWiring.volumeSource().findSnapshot(
-                                    affectedChunk.getPos().x,
-                                    affectedChunk.getPos().z
-                            ) != null) {
+                            affectedChunk.getPos().x,
+                            affectedChunk.getPos().z
+                    ) != null) {
                         ChunkStatus snapshotStatus = status == ChunkStatus.FULL
                                 ? ChunkStatus.FULL
                                 : ChunkStatus.FEATURES;

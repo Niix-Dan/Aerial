@@ -59,9 +59,9 @@ public interface MutableConfigStore {
 
     void setUseCustomSkyColor(boolean value);
 
-    void setCustomSkyColorHex(String hex);
-
     String getCustomSkyColorHex();
+
+    void setCustomSkyColorHex(String hex);
 
     void setHudEnabled(boolean value);
 
@@ -81,33 +81,33 @@ public interface MutableConfigStore {
 
     void setHudShowBorder(boolean value);
 
-    void setBackgroundColorHex(String hex);
-
     String getBackgroundColorHex();
 
-    void setBorderColorHex(String hex);
+    void setBackgroundColorHex(String hex);
 
     String getBorderColorHex();
 
-    void setBarBackgroundColorHex(String hex);
+    void setBorderColorHex(String hex);
 
     String getBarBackgroundColorHex();
 
-    void setBarFillColorHex(String hex);
+    void setBarBackgroundColorHex(String hex);
 
     String getBarFillColorHex();
 
-    void setPrimaryTextColorHex(String hex);
+    void setBarFillColorHex(String hex);
 
     String getPrimaryTextColorHex();
 
-    void setSecondaryTextColorHex(String hex);
+    void setPrimaryTextColorHex(String hex);
 
     String getSecondaryTextColorHex();
 
-    void setAccentTextColorHex(String hex);
+    void setSecondaryTextColorHex(String hex);
 
     String getAccentTextColorHex();
+
+    void setAccentTextColorHex(String hex);
 
     void setCustomHeader(String value);
 

@@ -1,9 +1,5 @@
 package com.niixlabs.aerial.client.config;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,6 +9,11 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
 public final class ConfigEntryList extends ContainerObjectSelectionList<ConfigEntryList.Entry> {
     private static final int ROW_WIDTH = 340;
     private static final int CONTROL_WIDTH = 148;
@@ -20,6 +21,11 @@ public final class ConfigEntryList extends ContainerObjectSelectionList<ConfigEn
 
     public ConfigEntryList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
         super(minecraft, width, height, y, itemHeight);
+    }
+
+    private static double round(double value, int decimals) {
+        double scale = Math.pow(10.0, decimals);
+        return Math.round(value * scale) / scale;
     }
 
     @Override
@@ -158,11 +164,6 @@ public final class ConfigEntryList extends ContainerObjectSelectionList<ConfigEn
         box.setValue(initialHex != null ? initialHex : "#FFFFFFFF");
         box.setResponder(onChange);
         addEntry(new ColorHexEntry(label, box, fallbackArgb));
-    }
-
-    private static double round(double value, int decimals) {
-        double scale = Math.pow(10.0, decimals);
-        return Math.round(value * scale) / scale;
     }
 
     public abstract static class Entry extends ContainerObjectSelectionList.Entry<Entry> {

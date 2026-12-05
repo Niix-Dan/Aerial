@@ -12,10 +12,6 @@ public record SessionAnchor(
         boolean ceilingCutaway,
         int ceilingCutoffY
 ) {
-    public ChunkPos chunkPos() {
-        return new ChunkPos((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
-    }
-
     public static SessionAnchor of(
             ResourceKey<Level> dimension,
             double x,
@@ -38,5 +34,9 @@ public record SessionAnchor(
         boolean cutaway = allowCutaway && hasCeiling && y < 124.0;
         int cutoffY = cutaway ? Math.min(122, (int) Math.floor(y) + cutawayOffset) : Integer.MAX_VALUE;
         return new SessionAnchor(dimension, x, y, z, cutaway, cutoffY);
+    }
+
+    public ChunkPos chunkPos() {
+        return new ChunkPos((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
     }
 }

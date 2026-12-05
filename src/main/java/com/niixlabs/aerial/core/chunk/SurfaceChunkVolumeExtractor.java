@@ -3,8 +3,6 @@ package com.niixlabs.aerial.core.chunk;
 import com.niixlabs.aerial.api.chunk.ChunkVolumeExtractor;
 import com.niixlabs.aerial.api.chunk.ChunkVolumeSnapshot;
 import com.niixlabs.aerial.api.config.RenderingConfigView;
-import java.util.Optional;
-import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
@@ -14,6 +12,9 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.Optional;
+import java.util.Set;
 
 public final class SurfaceChunkVolumeExtractor implements ChunkVolumeExtractor {
     private static final int CHUNK_SIZE = 16;

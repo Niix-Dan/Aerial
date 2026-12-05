@@ -8,7 +8,7 @@
 - **Cinematic Dive Transition:** Replaces the "Loading terrain" screen with a smooth camera dive and crossfade directly into first-person view (can be disabled in config).
 - **Singleplayer & Multiplayer:** Works in Singleplayer worlds and on any Multiplayer server (including vanilla) without requiring the mod on the server.
 - **Multi-Dimension Support:** Anchors to your saved position across the Overworld, The End, and The Nether, with an automatic ceiling cutaway for dimensions with bedrock roofs.
-- **Modpack-Ready HUD & Tips Editor:** Fully customizable overlay with screen anchors, pixel offsets, ARGB hex colors, telemetry metrics, and a built-in Tips Editor supporting `.txt` import and export.
+- **Modpack-Ready HUD & Camera Preview:** Fully customizable overlay with screen anchors, pixel offsets, ARGB hex colors, and telemetry metrics. Preview the HUD and tune the orbit/cinematic camera over a synthetic 3D flat world without creating a world. Includes a built-in Tips Editor supporting `.txt` import and export.
 
 ## Screenshots
 

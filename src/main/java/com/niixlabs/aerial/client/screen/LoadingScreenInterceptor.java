@@ -4,18 +4,13 @@ import com.niixlabs.aerial.api.config.GeneralConfigView;
 import com.niixlabs.aerial.api.transition.WorldTransitionController;
 import com.niixlabs.aerial.mixin.LevelLoadingScreenAccessor;
 import com.niixlabs.aerial.mixin.ReceivingLevelScreenAccessor;
-import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.DisconnectedScreen;
-import net.minecraft.client.gui.screens.GenericMessageScreen;
-import net.minecraft.client.gui.screens.LevelLoadingScreen;
-import net.minecraft.client.gui.screens.ProgressScreen;
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.*;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+
+import java.util.function.BooleanSupplier;
 
 public final class LoadingScreenInterceptor {
     private final WorldTransitionController transitionController;

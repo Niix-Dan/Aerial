@@ -1,14 +1,10 @@
 package com.niixlabs.aerial.client.config;
 
-import com.niixlabs.aerial.api.config.CameraConfigView;
-import com.niixlabs.aerial.api.config.GeneralConfigView;
-import com.niixlabs.aerial.api.config.HudAnchor;
-import com.niixlabs.aerial.api.config.HudConfigView;
-import com.niixlabs.aerial.api.config.MutableConfigStore;
-import com.niixlabs.aerial.api.config.RenderingConfigView;
+import com.niixlabs.aerial.api.config.*;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
 import java.util.ArrayList;
 import java.util.List;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class NeoForgeClientConfig implements
         GeneralConfigView,
@@ -259,6 +255,28 @@ public final class NeoForgeClientConfig implements
         builder.pop();
 
         this.spec = builder.build();
+    }
+
+    public static int parseColor(String hex, int fallback) {
+        if (hex == null) {
+            return fallback;
+        }
+        String clean = hex.trim();
+        if (clean.startsWith("#")) {
+            clean = clean.substring(1);
+        } else if (clean.startsWith("0x") || clean.startsWith("0X")) {
+            clean = clean.substring(2);
+        }
+        try {
+            if (clean.length() == 6) {
+                return 0xFF000000 | Integer.parseUnsignedInt(clean, 16);
+            }
+            if (clean.length() == 8) {
+                return Integer.parseUnsignedInt(clean, 16);
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return fallback;
     }
 
     public ModConfigSpec spec() {
@@ -761,13 +779,13 @@ public final class NeoForgeClientConfig implements
     }
 
     @Override
-    public void setCustomSkyColorHex(String hex) {
-        write(customSkyColorHex, normalizeHex(hex, DEFAULT_CUSTOM_SKY_HEX));
+    public String getCustomSkyColorHex() {
+        return read(customSkyColorHex, DEFAULT_CUSTOM_SKY_HEX);
     }
 
     @Override
-    public String getCustomSkyColorHex() {
-        return read(customSkyColorHex, DEFAULT_CUSTOM_SKY_HEX);
+    public void setCustomSkyColorHex(String hex) {
+        write(customSkyColorHex, normalizeHex(hex, DEFAULT_CUSTOM_SKY_HEX));
     }
 
     @Override
@@ -816,18 +834,13 @@ public final class NeoForgeClientConfig implements
     }
 
     @Override
-    public void setBackgroundColorHex(String hex) {
-        write(backgroundColorHex, normalizeHex(hex, DEFAULT_BG_HEX));
-    }
-
-    @Override
     public String getBackgroundColorHex() {
         return read(backgroundColorHex, DEFAULT_BG_HEX);
     }
 
     @Override
-    public void setBorderColorHex(String hex) {
-        write(borderColorHex, normalizeHex(hex, DEFAULT_BORDER_HEX));
+    public void setBackgroundColorHex(String hex) {
+        write(backgroundColorHex, normalizeHex(hex, DEFAULT_BG_HEX));
     }
 
     @Override
@@ -836,8 +849,8 @@ public final class NeoForgeClientConfig implements
     }
 
     @Override
-    public void setBarBackgroundColorHex(String hex) {
-        write(barBackgroundColorHex, normalizeHex(hex, DEFAULT_BAR_BG_HEX));
+    public void setBorderColorHex(String hex) {
+        write(borderColorHex, normalizeHex(hex, DEFAULT_BORDER_HEX));
     }
 
     @Override
@@ -846,8 +859,8 @@ public final class NeoForgeClientConfig implements
     }
 
     @Override
-    public void setBarFillColorHex(String hex) {
-        write(barFillColorHex, normalizeHex(hex, DEFAULT_BAR_FILL_HEX));
+    public void setBarBackgroundColorHex(String hex) {
+        write(barBackgroundColorHex, normalizeHex(hex, DEFAULT_BAR_BG_HEX));
     }
 
     @Override
@@ -856,8 +869,8 @@ public final class NeoForgeClientConfig implements
     }
 
     @Override
-    public void setPrimaryTextColorHex(String hex) {
-        write(primaryTextColorHex, normalizeHex(hex, DEFAULT_PRIMARY_TEXT_HEX));
+    public void setBarFillColorHex(String hex) {
+        write(barFillColorHex, normalizeHex(hex, DEFAULT_BAR_FILL_HEX));
     }
 
     @Override
@@ -866,8 +879,8 @@ public final class NeoForgeClientConfig implements
     }
 
     @Override
-    public void setSecondaryTextColorHex(String hex) {
-        write(secondaryTextColorHex, normalizeHex(hex, DEFAULT_SECONDARY_TEXT_HEX));
+    public void setPrimaryTextColorHex(String hex) {
+        write(primaryTextColorHex, normalizeHex(hex, DEFAULT_PRIMARY_TEXT_HEX));
     }
 
     @Override
@@ -876,13 +889,18 @@ public final class NeoForgeClientConfig implements
     }
 
     @Override
-    public void setAccentTextColorHex(String hex) {
-        write(accentTextColorHex, normalizeHex(hex, DEFAULT_ACCENT_TEXT_HEX));
+    public void setSecondaryTextColorHex(String hex) {
+        write(secondaryTextColorHex, normalizeHex(hex, DEFAULT_SECONDARY_TEXT_HEX));
     }
 
     @Override
     public String getAccentTextColorHex() {
         return read(accentTextColorHex, DEFAULT_ACCENT_TEXT_HEX);
+    }
+
+    @Override
+    public void setAccentTextColorHex(String hex) {
+        write(accentTextColorHex, normalizeHex(hex, DEFAULT_ACCENT_TEXT_HEX));
     }
 
     @Override
@@ -1127,28 +1145,6 @@ public final class NeoForgeClientConfig implements
         if (spec.isLoaded()) {
             spec.save();
         }
-    }
-
-    public static int parseColor(String hex, int fallback) {
-        if (hex == null) {
-            return fallback;
-        }
-        String clean = hex.trim();
-        if (clean.startsWith("#")) {
-            clean = clean.substring(1);
-        } else if (clean.startsWith("0x") || clean.startsWith("0X")) {
-            clean = clean.substring(2);
-        }
-        try {
-            if (clean.length() == 6) {
-                return 0xFF000000 | Integer.parseUnsignedInt(clean, 16);
-            }
-            if (clean.length() == 8) {
-                return Integer.parseUnsignedInt(clean, 16);
-            }
-        } catch (NumberFormatException ignored) {
-        }
-        return fallback;
     }
 
     private String normalizeHex(String raw, String fallback) {

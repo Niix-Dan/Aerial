@@ -1,11 +1,12 @@
 package com.niixlabs.aerial.client.screen;
 
 import com.niixlabs.aerial.api.transition.WorldTransitionController;
-import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+
+import java.util.function.BooleanSupplier;
 
 public final class World3DTransitionScreen extends Screen {
     private static final long MAX_WAIT_MILLIS = 20_000L;
