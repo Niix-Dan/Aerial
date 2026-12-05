@@ -98,7 +98,9 @@ public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer 
         }
 
         for (InfoRow row : rows) {
-            guiGraphics.drawString(font, row.left(), PADDING_X, cursorY, config.secondaryTextColorArgb(), false);
+            if (!row.left().isEmpty()) {
+                guiGraphics.drawString(font, row.left(), PADDING_X, cursorY, config.secondaryTextColorArgb(), false);
+            }
             if (!row.right().isEmpty()) {
                 int rightW = font.width(row.right());
                 guiGraphics.drawString(
@@ -141,59 +143,44 @@ public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer 
     }
 
     private List<InfoRow> buildInfoRows(LoadingMetricsSnapshot metrics) {
-        List<InfoRow> rows = new ArrayList<>();
+        List<String> leftItems = new ArrayList<>();
+        List<String> rightItems = new ArrayList<>();
 
-        if (config.showChunkCounts() || config.showChunkRate()) {
-            String left = config.showChunkCounts()
-                    ? t("hud.aerial.chunks_3d", metrics.renderedChunks(), metrics.capturedChunks())
-                    : "";
-            String right = config.showChunkRate()
-                    ? t("hud.aerial.chunk_rate", String.format(Locale.ROOT, "%.1f", metrics.chunksPerSecond()))
-                    : "";
-            rows.add(normalizeRow(left, right));
+        if (config.showChunkCounts()) {
+            leftItems.add(t("hud.aerial.chunks_3d", metrics.renderedChunks(), metrics.capturedChunks()));
+        }
+        if (config.showChunkRate()) {
+            rightItems.add(t("hud.aerial.chunk_rate", String.format(Locale.ROOT, "%.1f", metrics.chunksPerSecond())));
+        }
+        if (config.showElapsedTime()) {
+            leftItems.add(t("hud.aerial.elapsed", formatDuration(metrics.elapsedSeconds())));
+        }
+        if (config.showEta()) {
+            rightItems.add(metrics.etaSeconds() >= 0.0f
+                    ? t("hud.aerial.eta", formatDuration(metrics.etaSeconds()))
+                    : t("hud.aerial.eta_unknown"));
+        }
+        if (config.showMemoryUsage()) {
+            int ramPct = (int) Math.min(100L, (metrics.usedMemoryMb() * 100L) / Math.max(1L, metrics.maxMemoryMb()));
+            leftItems.add(t("hud.aerial.memory", metrics.usedMemoryMb(), metrics.maxMemoryMb(), ramPct));
+        }
+        if (config.showFps()) {
+            rightItems.add(t("hud.aerial.fps", metrics.fps()));
+        }
+        if (config.showDimension()) {
+            leftItems.add(t("hud.aerial.dimension", metrics.dimensionLabel()));
+        }
+        if (config.showCoordinates()) {
+            rightItems.add(t("hud.aerial.coords", metrics.anchorX(), metrics.anchorY(), metrics.anchorZ()));
         }
 
-        if (config.showElapsedTime() || config.showEta()) {
-            String left = config.showElapsedTime()
-                    ? t("hud.aerial.elapsed", formatDuration(metrics.elapsedSeconds()))
-                    : "";
-            String right = "";
-            if (config.showEta()) {
-                right = metrics.etaSeconds() >= 0.0f
-                        ? t("hud.aerial.eta", formatDuration(metrics.etaSeconds()))
-                        : t("hud.aerial.eta_unknown");
-            }
-            rows.add(normalizeRow(left, right));
+        List<InfoRow> rows = new ArrayList<>(Math.max(leftItems.size(), rightItems.size()));
+        for (int i = 0; i < Math.max(leftItems.size(), rightItems.size()); i++) {
+            String left = i < leftItems.size() ? leftItems.get(i) : "";
+            String right = i < rightItems.size() ? rightItems.get(i) : "";
+            rows.add(new InfoRow(left, right));
         }
-
-        if (config.showMemoryUsage() || config.showFps()) {
-            String left = "";
-            if (config.showMemoryUsage()) {
-                int ramPct = (int) Math.min(100L, (metrics.usedMemoryMb() * 100L) / Math.max(1L, metrics.maxMemoryMb()));
-                left = t("hud.aerial.memory", metrics.usedMemoryMb(), metrics.maxMemoryMb(), ramPct);
-            }
-            String right = config.showFps() ? t("hud.aerial.fps", metrics.fps()) : "";
-            rows.add(normalizeRow(left, right));
-        }
-
-        if (config.showDimension() || config.showCoordinates()) {
-            String left = config.showDimension()
-                    ? t("hud.aerial.dimension", metrics.dimensionLabel())
-                    : "";
-            String right = config.showCoordinates()
-                    ? t("hud.aerial.coords", metrics.anchorX(), metrics.anchorY(), metrics.anchorZ())
-                    : "";
-            rows.add(normalizeRow(left, right));
-        }
-
         return rows;
-    }
-
-    private InfoRow normalizeRow(String left, String right) {
-        if (left.isEmpty()) {
-            return new InfoRow(right, "");
-        }
-        return new InfoRow(left, right);
     }
 
     private List<FormattedCharSequence> buildTipLines(Font font, LoadingMetricsSnapshot metrics, int contentWidth) {
