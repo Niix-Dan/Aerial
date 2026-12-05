@@ -50,17 +50,17 @@ public final class NeoForgeClientConfig implements
     private static final HudAnchor DEFAULT_HUD_ANCHOR = HudAnchor.BOTTOM_CENTER;
     private static final int DEFAULT_HUD_OFFSET_X = 0;
     private static final int DEFAULT_HUD_OFFSET_Y = -18;
-    private static final int DEFAULT_HUD_WIDTH = 280;
+    private static final int DEFAULT_HUD_WIDTH = 360;
     private static final double DEFAULT_HUD_SCALE = 1.0;
     private static final boolean DEFAULT_HUD_BG = true;
     private static final boolean DEFAULT_HUD_BORDER = true;
-    private static final String DEFAULT_BG_HEX = "#C40F172A";
-    private static final String DEFAULT_BORDER_HEX = "#FF334155";
-    private static final String DEFAULT_BAR_BG_HEX = "#FF1E293B";
-    private static final String DEFAULT_BAR_FILL_HEX = "#FF4ADE80";
+    private static final String DEFAULT_BG_HEX = "#D0101418";
+    private static final String DEFAULT_BORDER_HEX = "#FF3C3C3C";
+    private static final String DEFAULT_BAR_BG_HEX = "#FF202020";
+    private static final String DEFAULT_BAR_FILL_HEX = "#FF55AA55";
     private static final String DEFAULT_PRIMARY_TEXT_HEX = "#FFFFFFFF";
-    private static final String DEFAULT_SECONDARY_TEXT_HEX = "#FF94A3B8";
-    private static final String DEFAULT_ACCENT_TEXT_HEX = "#FF38BDF8";
+    private static final String DEFAULT_SECONDARY_TEXT_HEX = "#FFB0B0B0";
+    private static final String DEFAULT_ACCENT_TEXT_HEX = "#FF80D080";
 
     private static final String DEFAULT_CUSTOM_HEADER = "";
     private static final boolean DEFAULT_SHOW_PHASE = true;
@@ -74,6 +74,19 @@ public final class NeoForgeClientConfig implements
     private static final boolean DEFAULT_SHOW_FPS = true;
     private static final boolean DEFAULT_SHOW_DIMENSION = true;
     private static final boolean DEFAULT_SHOW_COORDS = true;
+    private static final boolean DEFAULT_SHOW_GENERATION_STAGES = true;
+    private static final boolean DEFAULT_SHOW_COMPLETED_STAGES = true;
+    private static final boolean DEFAULT_SHOW_STAGE_STRUCTURE_STARTS = true;
+    private static final boolean DEFAULT_SHOW_STAGE_STRUCTURE_REFERENCES = true;
+    private static final boolean DEFAULT_SHOW_STAGE_BIOMES = true;
+    private static final boolean DEFAULT_SHOW_STAGE_NOISE = true;
+    private static final boolean DEFAULT_SHOW_STAGE_SURFACE = true;
+    private static final boolean DEFAULT_SHOW_STAGE_CARVERS = true;
+    private static final boolean DEFAULT_SHOW_STAGE_FEATURES = true;
+    private static final boolean DEFAULT_SHOW_STAGE_INITIALIZE_LIGHT = true;
+    private static final boolean DEFAULT_SHOW_STAGE_LIGHT = true;
+    private static final boolean DEFAULT_SHOW_STAGE_SPAWN = true;
+    private static final boolean DEFAULT_SHOW_STAGE_FULL = true;
     private static final boolean DEFAULT_SHOW_TIPS = true;
     private static final int DEFAULT_TIP_INTERVAL = 5;
     private static final List<String> DEFAULT_TIPS = List.of(
@@ -141,6 +154,19 @@ public final class NeoForgeClientConfig implements
     private final ModConfigSpec.BooleanValue showFps;
     private final ModConfigSpec.BooleanValue showDimension;
     private final ModConfigSpec.BooleanValue showCoordinates;
+    private final ModConfigSpec.BooleanValue showGenerationStages;
+    private final ModConfigSpec.BooleanValue showCompletedStages;
+    private final ModConfigSpec.BooleanValue showStageStructureStarts;
+    private final ModConfigSpec.BooleanValue showStageStructureReferences;
+    private final ModConfigSpec.BooleanValue showStageBiomes;
+    private final ModConfigSpec.BooleanValue showStageNoise;
+    private final ModConfigSpec.BooleanValue showStageSurface;
+    private final ModConfigSpec.BooleanValue showStageCarvers;
+    private final ModConfigSpec.BooleanValue showStageFeatures;
+    private final ModConfigSpec.BooleanValue showStageInitializeLight;
+    private final ModConfigSpec.BooleanValue showStageLight;
+    private final ModConfigSpec.BooleanValue showStageSpawn;
+    private final ModConfigSpec.BooleanValue showStageFull;
     private final ModConfigSpec.BooleanValue showTips;
     private final ModConfigSpec.IntValue tipIntervalSeconds;
     private final ModConfigSpec.ConfigValue<List<? extends String>> tips;
@@ -214,6 +240,19 @@ public final class NeoForgeClientConfig implements
         this.showFps = builder.define("showFps", DEFAULT_SHOW_FPS);
         this.showDimension = builder.define("showDimension", DEFAULT_SHOW_DIMENSION);
         this.showCoordinates = builder.define("showCoordinates", DEFAULT_SHOW_COORDS);
+        this.showGenerationStages = builder.define("showGenerationStages", DEFAULT_SHOW_GENERATION_STAGES);
+        this.showCompletedStages = builder.define("showStageCounts", DEFAULT_SHOW_COMPLETED_STAGES);
+        this.showStageStructureStarts = builder.define("showStageStructureStarts", DEFAULT_SHOW_STAGE_STRUCTURE_STARTS);
+        this.showStageStructureReferences = builder.define("showStageStructureReferences", DEFAULT_SHOW_STAGE_STRUCTURE_REFERENCES);
+        this.showStageBiomes = builder.define("showStageBiomes", DEFAULT_SHOW_STAGE_BIOMES);
+        this.showStageNoise = builder.define("showStageNoise", DEFAULT_SHOW_STAGE_NOISE);
+        this.showStageSurface = builder.define("showStageSurface", DEFAULT_SHOW_STAGE_SURFACE);
+        this.showStageCarvers = builder.define("showStageCarvers", DEFAULT_SHOW_STAGE_CARVERS);
+        this.showStageFeatures = builder.define("showStageFeatures", DEFAULT_SHOW_STAGE_FEATURES);
+        this.showStageInitializeLight = builder.define("showStageInitializeLight", DEFAULT_SHOW_STAGE_INITIALIZE_LIGHT);
+        this.showStageLight = builder.define("showStageLight", DEFAULT_SHOW_STAGE_LIGHT);
+        this.showStageSpawn = builder.define("showStageSpawn", DEFAULT_SHOW_STAGE_SPAWN);
+        this.showStageFull = builder.define("showStageFull", DEFAULT_SHOW_STAGE_FULL);
         this.showTips = builder.define("showTips", DEFAULT_SHOW_TIPS);
         this.tipIntervalSeconds = builder.defineInRange("tipIntervalSeconds", DEFAULT_TIP_INTERVAL, 1, 60);
         this.tips = builder.defineListAllowEmpty("tips", DEFAULT_TIPS, () -> "", entry -> entry instanceof String);
@@ -418,22 +457,22 @@ public final class NeoForgeClientConfig implements
 
     @Override
     public int backgroundColorArgb() {
-        return parseColor(read(backgroundColorHex, DEFAULT_BG_HEX), 0xC40F172A);
+        return parseColor(read(backgroundColorHex, DEFAULT_BG_HEX), 0xD0101418);
     }
 
     @Override
     public int borderColorArgb() {
-        return parseColor(read(borderColorHex, DEFAULT_BORDER_HEX), 0xFF334155);
+        return parseColor(read(borderColorHex, DEFAULT_BORDER_HEX), 0xFF3C3C3C);
     }
 
     @Override
     public int barBackgroundColorArgb() {
-        return parseColor(read(barBackgroundColorHex, DEFAULT_BAR_BG_HEX), 0xFF1E293B);
+        return parseColor(read(barBackgroundColorHex, DEFAULT_BAR_BG_HEX), 0xFF202020);
     }
 
     @Override
     public int barFillColorArgb() {
-        return parseColor(read(barFillColorHex, DEFAULT_BAR_FILL_HEX), 0xFF4ADE80);
+        return parseColor(read(barFillColorHex, DEFAULT_BAR_FILL_HEX), 0xFF55AA55);
     }
 
     @Override
@@ -443,12 +482,12 @@ public final class NeoForgeClientConfig implements
 
     @Override
     public int secondaryTextColorArgb() {
-        return parseColor(read(secondaryTextColorHex, DEFAULT_SECONDARY_TEXT_HEX), 0xFF94A3B8);
+        return parseColor(read(secondaryTextColorHex, DEFAULT_SECONDARY_TEXT_HEX), 0xFFB0B0B0);
     }
 
     @Override
     public int accentTextColorArgb() {
-        return parseColor(read(accentTextColorHex, DEFAULT_ACCENT_TEXT_HEX), 0xFF38BDF8);
+        return parseColor(read(accentTextColorHex, DEFAULT_ACCENT_TEXT_HEX), 0xFF80D080);
     }
 
     @Override
@@ -509,6 +548,71 @@ public final class NeoForgeClientConfig implements
     @Override
     public boolean showCoordinates() {
         return read(showCoordinates, DEFAULT_SHOW_COORDS);
+    }
+
+    @Override
+    public boolean showGenerationStages() {
+        return read(showGenerationStages, DEFAULT_SHOW_GENERATION_STAGES);
+    }
+
+    @Override
+    public boolean showCompletedStages() {
+        return read(showCompletedStages, DEFAULT_SHOW_COMPLETED_STAGES);
+    }
+
+    @Override
+    public boolean showStageStructureStarts() {
+        return read(showStageStructureStarts, DEFAULT_SHOW_STAGE_STRUCTURE_STARTS);
+    }
+
+    @Override
+    public boolean showStageStructureReferences() {
+        return read(showStageStructureReferences, DEFAULT_SHOW_STAGE_STRUCTURE_REFERENCES);
+    }
+
+    @Override
+    public boolean showStageBiomes() {
+        return read(showStageBiomes, DEFAULT_SHOW_STAGE_BIOMES);
+    }
+
+    @Override
+    public boolean showStageNoise() {
+        return read(showStageNoise, DEFAULT_SHOW_STAGE_NOISE);
+    }
+
+    @Override
+    public boolean showStageSurface() {
+        return read(showStageSurface, DEFAULT_SHOW_STAGE_SURFACE);
+    }
+
+    @Override
+    public boolean showStageCarvers() {
+        return read(showStageCarvers, DEFAULT_SHOW_STAGE_CARVERS);
+    }
+
+    @Override
+    public boolean showStageFeatures() {
+        return read(showStageFeatures, DEFAULT_SHOW_STAGE_FEATURES);
+    }
+
+    @Override
+    public boolean showStageInitializeLight() {
+        return read(showStageInitializeLight, DEFAULT_SHOW_STAGE_INITIALIZE_LIGHT);
+    }
+
+    @Override
+    public boolean showStageLight() {
+        return read(showStageLight, DEFAULT_SHOW_STAGE_LIGHT);
+    }
+
+    @Override
+    public boolean showStageSpawn() {
+        return read(showStageSpawn, DEFAULT_SHOW_STAGE_SPAWN);
+    }
+
+    @Override
+    public boolean showStageFull() {
+        return read(showStageFull, DEFAULT_SHOW_STAGE_FULL);
     }
 
     @Override
@@ -842,6 +946,71 @@ public final class NeoForgeClientConfig implements
     }
 
     @Override
+    public void setShowGenerationStages(boolean value) {
+        write(showGenerationStages, value);
+    }
+
+    @Override
+    public void setShowCompletedStages(boolean value) {
+        write(showCompletedStages, value);
+    }
+
+    @Override
+    public void setShowStageStructureStarts(boolean value) {
+        write(showStageStructureStarts, value);
+    }
+
+    @Override
+    public void setShowStageStructureReferences(boolean value) {
+        write(showStageStructureReferences, value);
+    }
+
+    @Override
+    public void setShowStageBiomes(boolean value) {
+        write(showStageBiomes, value);
+    }
+
+    @Override
+    public void setShowStageNoise(boolean value) {
+        write(showStageNoise, value);
+    }
+
+    @Override
+    public void setShowStageSurface(boolean value) {
+        write(showStageSurface, value);
+    }
+
+    @Override
+    public void setShowStageCarvers(boolean value) {
+        write(showStageCarvers, value);
+    }
+
+    @Override
+    public void setShowStageFeatures(boolean value) {
+        write(showStageFeatures, value);
+    }
+
+    @Override
+    public void setShowStageInitializeLight(boolean value) {
+        write(showStageInitializeLight, value);
+    }
+
+    @Override
+    public void setShowStageLight(boolean value) {
+        write(showStageLight, value);
+    }
+
+    @Override
+    public void setShowStageSpawn(boolean value) {
+        write(showStageSpawn, value);
+    }
+
+    @Override
+    public void setShowStageFull(boolean value) {
+        write(showStageFull, value);
+    }
+
+    @Override
     public void setShowTips(boolean value) {
         write(showTips, value);
     }
@@ -935,6 +1104,19 @@ public final class NeoForgeClientConfig implements
         setShowFps(DEFAULT_SHOW_FPS);
         setShowDimension(DEFAULT_SHOW_DIMENSION);
         setShowCoordinates(DEFAULT_SHOW_COORDS);
+        setShowGenerationStages(DEFAULT_SHOW_GENERATION_STAGES);
+        setShowCompletedStages(DEFAULT_SHOW_COMPLETED_STAGES);
+        setShowStageStructureStarts(DEFAULT_SHOW_STAGE_STRUCTURE_STARTS);
+        setShowStageStructureReferences(DEFAULT_SHOW_STAGE_STRUCTURE_REFERENCES);
+        setShowStageBiomes(DEFAULT_SHOW_STAGE_BIOMES);
+        setShowStageNoise(DEFAULT_SHOW_STAGE_NOISE);
+        setShowStageSurface(DEFAULT_SHOW_STAGE_SURFACE);
+        setShowStageCarvers(DEFAULT_SHOW_STAGE_CARVERS);
+        setShowStageFeatures(DEFAULT_SHOW_STAGE_FEATURES);
+        setShowStageInitializeLight(DEFAULT_SHOW_STAGE_INITIALIZE_LIGHT);
+        setShowStageLight(DEFAULT_SHOW_STAGE_LIGHT);
+        setShowStageSpawn(DEFAULT_SHOW_STAGE_SPAWN);
+        setShowStageFull(DEFAULT_SHOW_STAGE_FULL);
         setShowTips(DEFAULT_SHOW_TIPS);
         setTipIntervalSeconds(DEFAULT_TIP_INTERVAL);
         setTips(DEFAULT_TIPS);

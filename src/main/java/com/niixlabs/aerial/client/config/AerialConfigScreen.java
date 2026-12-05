@@ -175,13 +175,13 @@ public final class AerialConfigScreen extends Screen {
         entryList.addSection(t("gui.aerial.section.hud_colors"));
         entryList.addToggle(t("gui.aerial.option.hud_show_bg"), hud.showBackground(), config::setHudShowBackground);
         entryList.addToggle(t("gui.aerial.option.hud_show_border"), hud.showBorder(), config::setHudShowBorder);
-        entryList.addColorHex(t("gui.aerial.option.hud_bg_hex"), config.getBackgroundColorHex(), 0xC40F172A, config::setBackgroundColorHex);
-        entryList.addColorHex(t("gui.aerial.option.hud_border_hex"), config.getBorderColorHex(), 0xFF334155, config::setBorderColorHex);
-        entryList.addColorHex(t("gui.aerial.option.hud_bar_bg_hex"), config.getBarBackgroundColorHex(), 0xFF1E293B, config::setBarBackgroundColorHex);
-        entryList.addColorHex(t("gui.aerial.option.hud_bar_fill_hex"), config.getBarFillColorHex(), 0xFF4ADE80, config::setBarFillColorHex);
+        entryList.addColorHex(t("gui.aerial.option.hud_bg_hex"), config.getBackgroundColorHex(), 0xD0101418, config::setBackgroundColorHex);
+        entryList.addColorHex(t("gui.aerial.option.hud_border_hex"), config.getBorderColorHex(), 0xFF3C3C3C, config::setBorderColorHex);
+        entryList.addColorHex(t("gui.aerial.option.hud_bar_bg_hex"), config.getBarBackgroundColorHex(), 0xFF202020, config::setBarBackgroundColorHex);
+        entryList.addColorHex(t("gui.aerial.option.hud_bar_fill_hex"), config.getBarFillColorHex(), 0xFF55AA55, config::setBarFillColorHex);
         entryList.addColorHex(t("gui.aerial.option.hud_primary_hex"), config.getPrimaryTextColorHex(), 0xFFFFFFFF, config::setPrimaryTextColorHex);
-        entryList.addColorHex(t("gui.aerial.option.hud_secondary_hex"), config.getSecondaryTextColorHex(), 0xFF94A3B8, config::setSecondaryTextColorHex);
-        entryList.addColorHex(t("gui.aerial.option.hud_accent_hex"), config.getAccentTextColorHex(), 0xFF38BDF8, config::setAccentTextColorHex);
+        entryList.addColorHex(t("gui.aerial.option.hud_secondary_hex"), config.getSecondaryTextColorHex(), 0xFFB0B0B0, config::setSecondaryTextColorHex);
+        entryList.addColorHex(t("gui.aerial.option.hud_accent_hex"), config.getAccentTextColorHex(), 0xFF80D080, config::setAccentTextColorHex);
     }
 
     private void populateTelemetry() {
@@ -201,6 +201,25 @@ public final class AerialConfigScreen extends Screen {
         entryList.addSection(t("gui.aerial.section.hud_world"));
         entryList.addToggle(t("gui.aerial.option.show_dimension"), hud.showDimension(), config::setShowDimension);
         entryList.addToggle(t("gui.aerial.option.show_coords"), hud.showCoordinates(), config::setShowCoordinates);
+
+        entryList.addSection(t("gui.aerial.section.hud_generation"));
+        entryList.addToggle(t("gui.aerial.option.show_generation_stages"), hud.showGenerationStages(), config::setShowGenerationStages);
+        entryList.addToggle(
+                t("gui.aerial.option.show_stage_counts"),
+                hud.showCompletedStages(),
+                config::setShowCompletedStages
+        );
+        entryList.addToggle(t("gui.aerial.option.stage_structure_starts"), hud.showStageStructureStarts(), config::setShowStageStructureStarts);
+        entryList.addToggle(t("gui.aerial.option.stage_structure_references"), hud.showStageStructureReferences(), config::setShowStageStructureReferences);
+        entryList.addToggle(t("gui.aerial.option.stage_biomes"), hud.showStageBiomes(), config::setShowStageBiomes);
+        entryList.addToggle(t("gui.aerial.option.stage_noise"), hud.showStageNoise(), config::setShowStageNoise);
+        entryList.addToggle(t("gui.aerial.option.stage_surface"), hud.showStageSurface(), config::setShowStageSurface);
+        entryList.addToggle(t("gui.aerial.option.stage_carvers"), hud.showStageCarvers(), config::setShowStageCarvers);
+        entryList.addToggle(t("gui.aerial.option.stage_features"), hud.showStageFeatures(), config::setShowStageFeatures);
+        entryList.addToggle(t("gui.aerial.option.stage_initialize_light"), hud.showStageInitializeLight(), config::setShowStageInitializeLight);
+        entryList.addToggle(t("gui.aerial.option.stage_light"), hud.showStageLight(), config::setShowStageLight);
+        entryList.addToggle(t("gui.aerial.option.stage_spawn"), hud.showStageSpawn(), config::setShowStageSpawn);
+        entryList.addToggle(t("gui.aerial.option.stage_full"), hud.showStageFull(), config::setShowStageFull);
 
         entryList.addSection(t("gui.aerial.section.hud_system"));
         entryList.addToggle(t("gui.aerial.option.show_memory"), hud.showMemoryUsage(), config::setShowMemoryUsage);

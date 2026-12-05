@@ -30,7 +30,7 @@ Access the configuration menu in-game via **Mods > Aerial > Config**, or edit `c
 | **Camera** | Orbit speed (set to `0` for a static angle), open & cutaway orbit radius, minimum altitude, height clearance above player, orbit FOV, dive duration, and crossfade start point. |
 | **Render** | Background mesh dispatch/frame, GPU uploads/frame, underground depth margin, max view distance, fog start/end distances, and custom sky color (Hex). |
 | **HUD** | Toggle HUD, hide during dive, 9 screen anchors, X/Y pixel offsets, panel width, scale, background/border toggles, and ARGB hex colors for all elements. |
-| **Infos** | Custom header, phase label, progress bar, percentage, 3D mesh chunk count, chunk rate (`ch/s`), elapsed time, ETA, dimension, coordinates, RAM usage, FPS, and rotating tips. |
+| **Infos** | Custom header, phase label, progress bar, percentage, a compact one-line summary of completed world-generation stages, 3D mesh chunk count, chunk rate (`ch/s`), elapsed time, ETA, dimension, coordinates, RAM usage, FPS, and rotating tips. |
 
 ### Rotating Tips (For Modpack Creators)
 From the **Infos** tab, open the **Tips Editor** to add, edit, or reorder tips displayed during loading. You can also import and export tip lists as plain `.txt` files (one tip per line).

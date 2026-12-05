@@ -59,6 +59,32 @@ public interface HudConfigView {
 
     boolean showCoordinates();
 
+    boolean showGenerationStages();
+
+    boolean showCompletedStages();
+
+    boolean showStageStructureStarts();
+
+    boolean showStageStructureReferences();
+
+    boolean showStageBiomes();
+
+    boolean showStageNoise();
+
+    boolean showStageSurface();
+
+    boolean showStageCarvers();
+
+    boolean showStageFeatures();
+
+    boolean showStageInitializeLight();
+
+    boolean showStageLight();
+
+    boolean showStageSpawn();
+
+    boolean showStageFull();
+
     boolean showTips();
 
     int tipIntervalSeconds();

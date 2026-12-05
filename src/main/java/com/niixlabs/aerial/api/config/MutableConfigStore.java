@@ -133,6 +133,32 @@ public interface MutableConfigStore {
 
     void setShowCoordinates(boolean value);
 
+    void setShowGenerationStages(boolean value);
+
+    void setShowCompletedStages(boolean value);
+
+    void setShowStageStructureStarts(boolean value);
+
+    void setShowStageStructureReferences(boolean value);
+
+    void setShowStageBiomes(boolean value);
+
+    void setShowStageNoise(boolean value);
+
+    void setShowStageSurface(boolean value);
+
+    void setShowStageCarvers(boolean value);
+
+    void setShowStageFeatures(boolean value);
+
+    void setShowStageInitializeLight(boolean value);
+
+    void setShowStageLight(boolean value);
+
+    void setShowStageSpawn(boolean value);
+
+    void setShowStageFull(boolean value);
+
     void setShowTips(boolean value);
 
     void setTipIntervalSeconds(int value);

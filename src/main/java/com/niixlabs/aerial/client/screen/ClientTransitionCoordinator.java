@@ -9,6 +9,7 @@ import com.niixlabs.aerial.api.chunk.SessionAnchor;
 import com.niixlabs.aerial.api.config.CameraConfigView;
 import com.niixlabs.aerial.api.config.GeneralConfigView;
 import com.niixlabs.aerial.api.config.RenderingConfigView;
+import com.niixlabs.aerial.client.hud.ChunkGenerationProgressTracker;
 import com.niixlabs.aerial.api.hud.LoadingHudRenderer;
 import com.niixlabs.aerial.api.hud.LoadingMetricsSnapshot;
 import com.niixlabs.aerial.api.hud.LoadingTelemetryTracker;
@@ -86,6 +87,9 @@ public final class ClientTransitionCoordinator implements WorldTransitionControl
         releaseRenderer();
         meshPipeline.reset();
         telemetryTracker.reset();
+        hudRenderer.reset();
+        ChunkGenerationProgressTracker.clear();
+        volumeSource.clear();
         SessionAnchor currentAnchor = volumeSource.getAnchor();
         trackedCameraAnchor = currentAnchor;
         camera.reset(currentAnchor);
@@ -100,6 +104,8 @@ public final class ClientTransitionCoordinator implements WorldTransitionControl
         releaseRenderer();
         meshPipeline.reset();
         telemetryTracker.reset();
+        hudRenderer.reset();
+        ChunkGenerationProgressTracker.clear();
         volumeSource.clear();
 
         boolean hasRealCoords = player.position().lengthSqr() > 0.01;
@@ -257,6 +263,9 @@ public final class ClientTransitionCoordinator implements WorldTransitionControl
         trackedCameraAnchor = null;
         multiplayerAnchorSynced = false;
         meshPipeline.reset();
+        telemetryTracker.reset();
+        hudRenderer.reset();
+        ChunkGenerationProgressTracker.clear();
         releaseRenderer();
         volumeSource.clear();
     }
@@ -268,10 +277,10 @@ public final class ClientTransitionCoordinator implements WorldTransitionControl
 
     private String resolvePhaseLabel() {
         return switch (phase) {
-            case GENERATING -> Component.translatable("hud.aerial.phase.generating").getString();
-            case JOINING -> Component.translatable("hud.aerial.phase.joining").getString();
-            case MULTIPLAYER_RECEIVING -> Component.translatable("hud.aerial.phase.multiplayer").getString();
-            case DIVING -> Component.translatable("hud.aerial.phase.diving").getString();
+            case GENERATING -> "hud.aerial.phase.generating";
+            case JOINING -> "hud.aerial.phase.joining";
+            case MULTIPLAYER_RECEIVING -> "hud.aerial.phase.multiplayer";
+            case DIVING -> "hud.aerial.phase.diving";
             default -> "";
         };
     }

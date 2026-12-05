@@ -126,6 +126,7 @@ public final class ChunkVolumeSession implements ChunkVolumeSink, ChunkVolumeSou
     @Override
     public void clear() {
         active.set(false);
+        anchor.set(DEFAULT_ANCHOR);
         dirtyQueue.clear();
         queuedKeys.clear();
         snapshots.clear();

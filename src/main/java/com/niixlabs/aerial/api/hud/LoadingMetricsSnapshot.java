@@ -1,5 +1,7 @@
 package com.niixlabs.aerial.api.hud;
 
+import java.util.List;
+
 public record LoadingMetricsSnapshot(
         int progressPercent,
         int renderedChunks,
@@ -16,6 +18,7 @@ public record LoadingMetricsSnapshot(
         int anchorZ,
         String phaseLabel,
         boolean multiplayer,
-        boolean diving
+        boolean diving,
+        List<GenerationStageProgress> generationStages
 ) {
 }

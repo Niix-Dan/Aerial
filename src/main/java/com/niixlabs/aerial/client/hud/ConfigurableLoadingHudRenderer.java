@@ -2,6 +2,7 @@ package com.niixlabs.aerial.client.hud;
 
 import com.niixlabs.aerial.api.config.HudAnchor;
 import com.niixlabs.aerial.api.config.HudConfigView;
+import com.niixlabs.aerial.api.hud.GenerationStageProgress;
 import com.niixlabs.aerial.api.hud.LoadingHudRenderer;
 import com.niixlabs.aerial.api.hud.LoadingMetricsSnapshot;
 import java.util.ArrayList;
@@ -17,9 +18,10 @@ import net.minecraft.util.Mth;
 public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer {
     private static final int EDGE_MARGIN = 16;
     private static final int PADDING_X = 12;
-    private static final int PADDING_Y = 9;
-    private static final int LINE_STEP = 11;
-    private static final int BAR_HEIGHT = 7;
+    private static final int PADDING_Y = 10;
+    private static final int BAR_HEIGHT = 5;
+    private static final int SECTION_GAP = 6;
+    private static final int LINE_GAP = 3;
 
     private final HudConfigView config;
     private float smoothedBarFraction;
@@ -29,45 +31,51 @@ public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer 
     }
 
     @Override
+    public void reset() {
+        smoothedBarFraction = 0.0f;
+    }
+
+    @Override
     public void render(GuiGraphics guiGraphics, int screenWidth, int screenHeight, LoadingMetricsSnapshot metrics) {
-        if (!config.enabled()) {
-            return;
-        }
-        if (metrics.diving() && config.hideDuringDive()) {
+        if (!config.enabled() || (metrics.diving() && config.hideDuringDive())) {
             return;
         }
 
         Font font = Minecraft.getInstance().font;
         int panelWidth = config.panelWidth();
         int contentWidth = Math.max(80, panelWidth - (PADDING_X * 2));
-
-        String header = resolveHeader(metrics);
-        boolean hasHeader = !header.isEmpty();
-        boolean hasBar = config.showProgressBar();
-        List<InfoRow> rows = buildInfoRows(metrics);
+        Component header = resolveHeader(metrics);
+        Component percentage = resolvePercentage(metrics);
+        int headerWidth = contentWidth - (percentage == null ? 0 : font.width(percentage) + LINE_GAP);
+        List<FormattedCharSequence> headerLines = header == null
+                ? List.of()
+                : font.split(header, Math.max(1, headerWidth));
+        boolean hasTopLine = !headerLines.isEmpty() || percentage != null;
+        FormattedCharSequence stageSummary = buildCompletedStageSummary(font, metrics, contentWidth);
+        List<DisplayInfoRow> infoRows = layoutInfoRows(font, buildInfoRows(metrics), contentWidth);
         List<FormattedCharSequence> tipLines = buildTipLines(font, metrics, contentWidth);
-
-        int panelHeight = PADDING_Y * 2;
-        if (hasHeader) {
-            panelHeight += LINE_STEP + 2;
+        boolean hasBar = config.showProgressBar();
+        boolean hasInfo = !infoRows.isEmpty();
+        boolean hasTips = !tipLines.isEmpty();
+        if (!hasTopLine && !hasBar && stageSummary == null && !hasInfo && !hasTips) {
+            return;
         }
-        if (hasBar) {
-            panelHeight += BAR_HEIGHT + 6;
-        }
-        if (!rows.isEmpty()) {
-            panelHeight += (rows.size() * LINE_STEP) + 2;
-        }
-        if (!tipLines.isEmpty()) {
-            panelHeight += 5 + (tipLines.size() * (font.lineHeight + 1));
-        }
+        int panelHeight = measurePanelHeight(
+                font,
+                headerLines.size(),
+                percentage != null,
+                hasBar,
+                stageSummary != null,
+                infoRows.size(),
+                tipLines.size()
+        );
 
         float scale = config.scale();
-        float scaledW = panelWidth * scale;
-        float scaledH = panelHeight * scale;
+        float scaledWidth = panelWidth * scale;
+        float scaledHeight = panelHeight * scale;
         HudAnchor anchor = config.anchor();
-
-        float posX = resolveAxis(screenWidth, scaledW, anchor.alignX()) + config.offsetX();
-        float posY = resolveAxis(screenHeight, scaledH, anchor.alignY()) + config.offsetY();
+        float posX = resolveAxis(screenWidth, scaledWidth, anchor.alignX()) + config.offsetX();
+        float posY = resolveAxis(screenHeight, scaledHeight, anchor.alignY()) + config.offsetY();
 
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(posX, posY, 0.0f);
@@ -78,49 +86,48 @@ public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer 
         }
         if (config.showBorder()) {
             drawBorder(guiGraphics, panelWidth, panelHeight, config.borderColorArgb());
+            guiGraphics.fill(1, 1, panelWidth - 1, 3, config.accentTextColorArgb());
         }
 
         int cursorY = PADDING_Y;
-
-        if (hasHeader) {
-            guiGraphics.drawString(font, header, PADDING_X, cursorY, config.primaryTextColorArgb(), true);
-            if (config.showPercentage() && metrics.progressPercent() >= 0) {
-                String pct = Mth.clamp(metrics.progressPercent(), 0, 100) + "%";
-                int pctW = font.width(pct);
-                guiGraphics.drawString(font, pct, panelWidth - PADDING_X - pctW, cursorY, config.accentTextColorArgb(), true);
-            }
-            cursorY += LINE_STEP + 2;
+        if (hasTopLine) {
+            drawTopLine(guiGraphics, font, headerLines, percentage, panelWidth, cursorY);
+            cursorY += Math.max(1, headerLines.size()) * font.lineHeight;
         }
 
         if (hasBar) {
+            if (hasTopLine) {
+                cursorY += SECTION_GAP;
+            }
             drawProgressBar(guiGraphics, PADDING_X, cursorY, contentWidth, metrics);
-            cursorY += BAR_HEIGHT + 6;
+            cursorY += BAR_HEIGHT;
         }
 
-        for (InfoRow row : rows) {
-            if (!row.left().isEmpty()) {
-                guiGraphics.drawString(font, row.left(), PADDING_X, cursorY, config.secondaryTextColorArgb(), false);
+        if (stageSummary != null) {
+            if (hasTopLine || hasBar) {
+                cursorY += SECTION_GAP;
             }
-            if (!row.right().isEmpty()) {
-                int rightW = font.width(row.right());
-                guiGraphics.drawString(
-                        font,
-                        row.right(),
-                        panelWidth - PADDING_X - rightW,
-                        cursorY,
-                        config.primaryTextColorArgb(),
-                        false
-                );
-            }
-            cursorY += LINE_STEP;
+            guiGraphics.drawString(font, stageSummary, PADDING_X, cursorY, config.secondaryTextColorArgb(), false);
+            cursorY += font.lineHeight;
         }
 
-        if (!tipLines.isEmpty()) {
-            cursorY += 2;
-            guiGraphics.fill(PADDING_X, cursorY, panelWidth - PADDING_X, cursorY + 1, config.borderColorArgb());
-            cursorY += 4;
+        if (hasInfo) {
+            if (stageSummary != null) {
+                cursorY = drawDivider(guiGraphics, panelWidth, cursorY);
+            } else if (hasTopLine || hasBar) {
+                cursorY += SECTION_GAP;
+            }
+            cursorY = drawInfoRows(guiGraphics, font, infoRows, panelWidth, cursorY);
+        }
+
+        if (hasTips) {
+            if (hasInfo || stageSummary != null) {
+                cursorY = drawDivider(guiGraphics, panelWidth, cursorY);
+            } else if (hasTopLine || hasBar) {
+                cursorY += SECTION_GAP;
+            }
             for (FormattedCharSequence line : tipLines) {
-                guiGraphics.drawString(font, line, PADDING_X, cursorY, config.accentTextColorArgb(), false);
+                guiGraphics.drawString(font, line, PADDING_X, cursorY, config.secondaryTextColorArgb(), false);
                 cursorY += font.lineHeight + 1;
             }
         }
@@ -128,59 +135,286 @@ public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer 
         guiGraphics.pose().popPose();
     }
 
-    private String resolveHeader(LoadingMetricsSnapshot metrics) {
-        String custom = config.customHeader().trim();
-        if (!custom.isEmpty()) {
-            if (config.showPhaseLabel() && !metrics.phaseLabel().isEmpty()) {
-                return custom + " - " + metrics.phaseLabel();
+    private int measurePanelHeight(
+            Font font,
+            int headerLineCount,
+            boolean hasPercentage,
+            boolean hasBar,
+            boolean hasStageSummary,
+            int infoRowCount,
+            int tipLineCount
+    ) {
+        int height = PADDING_Y;
+        boolean hasTopLine = headerLineCount > 0 || hasPercentage;
+        if (hasTopLine) {
+            height += Math.max(1, headerLineCount) * font.lineHeight;
+        }
+        if (hasBar) {
+            if (hasTopLine) {
+                height += SECTION_GAP;
             }
-            return custom;
+            height += BAR_HEIGHT;
         }
-        if (config.showPhaseLabel()) {
-            return metrics.phaseLabel();
+        if (hasStageSummary) {
+            if (hasTopLine || hasBar) {
+                height += SECTION_GAP;
+            }
+            height += font.lineHeight;
         }
-        return "";
+        if (infoRowCount > 0) {
+            if (hasStageSummary) {
+                height += SECTION_GAP + 1 + SECTION_GAP;
+            } else if (hasTopLine || hasBar) {
+                height += SECTION_GAP;
+            }
+            height += infoRowCount * (font.lineHeight + LINE_GAP);
+        }
+        if (tipLineCount > 0) {
+            if (infoRowCount > 0 || hasStageSummary) {
+                height += SECTION_GAP + 1 + SECTION_GAP;
+            } else if (hasTopLine || hasBar) {
+                height += SECTION_GAP;
+            }
+            height += tipLineCount * (font.lineHeight + 1);
+        }
+        return height + PADDING_Y;
+    }
+
+    private Component resolveHeader(LoadingMetricsSnapshot metrics) {
+        String customHeader = config.customHeader().trim();
+        boolean hasPhase = config.showPhaseLabel() && !metrics.phaseLabel().isEmpty();
+        if (!customHeader.isEmpty() && hasPhase) {
+            return Component.translatable("hud.aerial.header.custom_phase", customHeader,
+                    Component.translatable(metrics.phaseLabel()));
+        }
+        if (!customHeader.isEmpty()) {
+            return Component.literal(customHeader);
+        }
+        return hasPhase ? Component.translatable(metrics.phaseLabel()) : null;
+    }
+
+    private Component resolvePercentage(LoadingMetricsSnapshot metrics) {
+        if (!config.showPercentage() || metrics.progressPercent() < 0) {
+            return null;
+        }
+        return Component.translatable("hud.aerial.percentage", Mth.clamp(metrics.progressPercent(), 0, 100));
+    }
+
+    private Component resolveDimension(String dimensionLabel) {
+        return dimensionLabel.startsWith("hud.aerial.dimension.")
+                ? Component.translatable(dimensionLabel)
+                : Component.literal(dimensionLabel);
+    }
+
+    private void drawTopLine(
+            GuiGraphics guiGraphics,
+            Font font,
+            List<FormattedCharSequence> headerLines,
+            Component percentage,
+            int panelWidth,
+            int y
+    ) {
+        int topY = y;
+        for (FormattedCharSequence line : headerLines) {
+            guiGraphics.drawString(font, line, PADDING_X, y, config.primaryTextColorArgb(), true);
+            y += font.lineHeight;
+        }
+        if (percentage != null) {
+            guiGraphics.drawString(
+                    font,
+                    percentage,
+                    panelWidth - PADDING_X - font.width(percentage),
+                    topY,
+                    config.accentTextColorArgb(),
+                    true
+            );
+        }
+    }
+
+    private int drawInfoRows(GuiGraphics guiGraphics, Font font, List<DisplayInfoRow> rows, int panelWidth, int y) {
+        for (DisplayInfoRow row : rows) {
+            if (row.left() != null) {
+                guiGraphics.drawString(font, row.left(), PADDING_X, y, config.secondaryTextColorArgb(), false);
+            }
+            if (row.right() != null) {
+                guiGraphics.drawString(
+                        font,
+                        row.right(),
+                        panelWidth - PADDING_X - font.width(row.right()),
+                        y,
+                        config.primaryTextColorArgb(),
+                        false
+                );
+            }
+            y += font.lineHeight + LINE_GAP;
+        }
+        return y;
+    }
+
+    private int drawDivider(GuiGraphics guiGraphics, int panelWidth, int y) {
+        y += SECTION_GAP;
+        if (config.showBorder()) {
+            guiGraphics.fill(PADDING_X, y, panelWidth - PADDING_X, y + 1, config.borderColorArgb());
+        }
+        return y + 1 + SECTION_GAP;
     }
 
     private List<InfoRow> buildInfoRows(LoadingMetricsSnapshot metrics) {
-        List<String> leftItems = new ArrayList<>();
-        List<String> rightItems = new ArrayList<>();
+        List<Component> leftItems = new ArrayList<>();
+        List<Component> rightItems = new ArrayList<>();
 
         if (config.showChunkCounts()) {
-            leftItems.add(t("hud.aerial.chunks_3d", metrics.renderedChunks(), metrics.capturedChunks()));
+            leftItems.add(Component.translatable("hud.aerial.chunks_3d", metrics.renderedChunks(), metrics.capturedChunks()));
         }
         if (config.showChunkRate()) {
-            rightItems.add(t("hud.aerial.chunk_rate", String.format(Locale.ROOT, "%.1f", metrics.chunksPerSecond())));
+            rightItems.add(Component.translatable(
+                    "hud.aerial.chunk_rate",
+                    String.format(Locale.ROOT, "%.1f", metrics.chunksPerSecond())
+            ));
         }
         if (config.showElapsedTime()) {
-            leftItems.add(t("hud.aerial.elapsed", formatDuration(metrics.elapsedSeconds())));
+            leftItems.add(Component.translatable("hud.aerial.elapsed", formatDuration(metrics.elapsedSeconds())));
         }
         if (config.showEta()) {
             rightItems.add(metrics.etaSeconds() >= 0.0f
-                    ? t("hud.aerial.eta", formatDuration(metrics.etaSeconds()))
-                    : t("hud.aerial.eta_unknown"));
+                    ? Component.translatable("hud.aerial.eta", formatDuration(metrics.etaSeconds()))
+                    : Component.translatable("hud.aerial.eta_unknown"));
         }
         if (config.showMemoryUsage()) {
-            int ramPct = (int) Math.min(100L, (metrics.usedMemoryMb() * 100L) / Math.max(1L, metrics.maxMemoryMb()));
-            leftItems.add(t("hud.aerial.memory", metrics.usedMemoryMb(), metrics.maxMemoryMb(), ramPct));
+            int ramPercent = (int) Math.min(
+                    100L,
+                    (metrics.usedMemoryMb() * 100L) / Math.max(1L, metrics.maxMemoryMb())
+            );
+            leftItems.add(Component.translatable(
+                    "hud.aerial.memory",
+                    metrics.usedMemoryMb(),
+                    metrics.maxMemoryMb(),
+                    ramPercent
+            ));
         }
         if (config.showFps()) {
-            rightItems.add(t("hud.aerial.fps", metrics.fps()));
+            rightItems.add(Component.translatable("hud.aerial.fps", metrics.fps()));
         }
         if (config.showDimension()) {
-            leftItems.add(t("hud.aerial.dimension", metrics.dimensionLabel()));
+            leftItems.add(Component.translatable("hud.aerial.dimension", resolveDimension(metrics.dimensionLabel())));
         }
         if (config.showCoordinates()) {
-            rightItems.add(t("hud.aerial.coords", metrics.anchorX(), metrics.anchorY(), metrics.anchorZ()));
+            rightItems.add(Component.translatable(
+                    "hud.aerial.coords",
+                    metrics.anchorX(),
+                    metrics.anchorY(),
+                    metrics.anchorZ()
+            ));
         }
 
         List<InfoRow> rows = new ArrayList<>(Math.max(leftItems.size(), rightItems.size()));
-        for (int i = 0; i < Math.max(leftItems.size(), rightItems.size()); i++) {
-            String left = i < leftItems.size() ? leftItems.get(i) : "";
-            String right = i < rightItems.size() ? rightItems.get(i) : "";
-            rows.add(new InfoRow(left, right));
+        int rowCount = Math.max(leftItems.size(), rightItems.size());
+        for (int i = 0; i < rowCount; i++) {
+            rows.add(new InfoRow(
+                    i < leftItems.size() ? leftItems.get(i) : null,
+                    i < rightItems.size() ? rightItems.get(i) : null
+            ));
         }
         return rows;
+    }
+
+    private List<DisplayInfoRow> layoutInfoRows(Font font, List<InfoRow> rows, int contentWidth) {
+        List<DisplayInfoRow> result = new ArrayList<>();
+        for (InfoRow row : rows) {
+            int combinedWidth = (row.left() == null ? 0 : font.width(row.left()))
+                    + (row.right() == null ? 0 : font.width(row.right()))
+                    + (row.left() != null && row.right() != null ? LINE_GAP : 0);
+            if (row.left() != null && row.right() != null && combinedWidth <= contentWidth) {
+                result.add(new DisplayInfoRow(row.left().getVisualOrderText(), row.right().getVisualOrderText()));
+            } else {
+                appendWrapped(result, font, row.left(), false, contentWidth);
+                appendWrapped(result, font, row.right(), true, contentWidth);
+            }
+        }
+        return result;
+    }
+
+    private void appendWrapped(
+            List<DisplayInfoRow> rows,
+            Font font,
+            Component text,
+            boolean rightAligned,
+            int width
+    ) {
+        if (text == null) {
+            return;
+        }
+        for (FormattedCharSequence line : font.split(text, width)) {
+            rows.add(rightAligned ? new DisplayInfoRow(null, line) : new DisplayInfoRow(line, null));
+        }
+    }
+
+    private FormattedCharSequence buildCompletedStageSummary(
+            Font font,
+            LoadingMetricsSnapshot metrics,
+            int contentWidth
+    ) {
+        if (!config.showGenerationStages() || !config.showCompletedStages()) {
+            return null;
+        }
+
+        List<String> completedStages = new ArrayList<>();
+        for (GenerationStageProgress stage : metrics.generationStages()) {
+            if (isStageEnabled(stage.labelKey())
+                    && stage.totalChunks() > 0
+                    && stage.completedChunks() >= stage.totalChunks()) {
+                completedStages.add(stage.labelKey());
+            }
+        }
+        if (completedStages.isEmpty()) {
+            return null;
+        }
+
+        int visibleStages = 0;
+        for (int candidateCount = 1; candidateCount <= completedStages.size(); candidateCount++) {
+            Component candidate = createStageSummary(completedStages, candidateCount);
+            if (font.width(candidate) > contentWidth) {
+                break;
+            }
+            visibleStages = candidateCount;
+        }
+        Component summary = createStageSummary(completedStages, visibleStages);
+        return font.width(summary) <= contentWidth ? summary.getVisualOrderText() : null;
+    }
+
+    private Component createStageSummary(List<String> completedStages, int visibleStages) {
+        var stageNames = Component.empty();
+        for (int i = 0; i < visibleStages; i++) {
+            if (i > 0) {
+                stageNames.append(Component.literal(" | "));
+            }
+            stageNames.append(Component.translatable(completedStages.get(i)));
+        }
+        int remaining = completedStages.size() - visibleStages;
+        if (remaining > 0) {
+            if (visibleStages > 0) {
+                stageNames.append(Component.literal(" | "));
+            }
+            stageNames.append(Component.translatable("hud.aerial.generation.more", remaining));
+        }
+        return Component.translatable("hud.aerial.generation.completed", stageNames);
+    }
+
+    private boolean isStageEnabled(String labelKey) {
+        return switch (labelKey) {
+            case "hud.aerial.stage.structure_starts" -> config.showStageStructureStarts();
+            case "hud.aerial.stage.structure_references" -> config.showStageStructureReferences();
+            case "hud.aerial.stage.biomes" -> config.showStageBiomes();
+            case "hud.aerial.stage.noise" -> config.showStageNoise();
+            case "hud.aerial.stage.surface" -> config.showStageSurface();
+            case "hud.aerial.stage.carvers" -> config.showStageCarvers();
+            case "hud.aerial.stage.features" -> config.showStageFeatures();
+            case "hud.aerial.stage.initialize_light" -> config.showStageInitializeLight();
+            case "hud.aerial.stage.light" -> config.showStageLight();
+            case "hud.aerial.stage.spawn" -> config.showStageSpawn();
+            case "hud.aerial.stage.full" -> config.showStageFull();
+            default -> false;
+        };
     }
 
     private List<FormattedCharSequence> buildTipLines(Font font, LoadingMetricsSnapshot metrics, int contentWidth) {
@@ -193,7 +427,13 @@ public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer 
         }
         int interval = Math.max(1, config.tipIntervalSeconds());
         int index = ((int) (metrics.elapsedSeconds() / interval)) % tips.size();
-        return font.split(Component.literal(tips.get(index)), contentWidth);
+        String tip = tips.get(index);
+        String ellipsis = "...";
+        if (font.width(tip) > contentWidth) {
+            tip = font.plainSubstrByWidth(tip, Math.max(0, contentWidth - font.width(ellipsis))).stripTrailing()
+                    + ellipsis;
+        }
+        return List.of(Component.literal(tip).getVisualOrderText());
     }
 
     private void drawProgressBar(
@@ -209,15 +449,16 @@ public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer 
             smoothedBarFraction = target < smoothedBarFraction
                     ? target
                     : Mth.lerp(0.25f, smoothedBarFraction, target);
-            int fillW = Math.round(width * smoothedBarFraction);
-            if (fillW > 0) {
-                guiGraphics.fill(x, y, x + fillW, y + BAR_HEIGHT, config.barFillColorArgb());
+            int fillWidth = Math.round(width * smoothedBarFraction);
+            if (fillWidth > 0) {
+                guiGraphics.fill(x, y, x + fillWidth, y + BAR_HEIGHT, config.barFillColorArgb());
+                guiGraphics.fill(x, y, x + fillWidth, y + 1, config.primaryTextColorArgb());
             }
         } else {
-            int pulseW = Math.max(24, width / 3);
+            int pulseWidth = Math.max(24, width / 3);
             float phase = (metrics.elapsedSeconds() * 0.85f) % 1.0f;
-            int offset = Math.round(phase * (width - pulseW));
-            guiGraphics.fill(x + offset, y, x + offset + pulseW, y + BAR_HEIGHT, config.barFillColorArgb());
+            int offset = Math.round(phase * (width - pulseWidth));
+            guiGraphics.fill(x + offset, y, x + offset + pulseWidth, y + BAR_HEIGHT, config.barFillColorArgb());
         }
     }
 
@@ -240,15 +481,13 @@ public final class ConfigurableLoadingHudRenderer implements LoadingHudRenderer 
 
     private String formatDuration(float seconds) {
         int total = Math.max(0, Math.round(seconds));
-        int mins = total / 60;
-        int secs = total % 60;
-        return String.format(Locale.ROOT, "%02d:%02d", mins, secs);
+        return String.format(Locale.ROOT, "%02d:%02d", total / 60, total % 60);
     }
 
-    private static String t(String key, Object... args) {
-        return Component.translatable(key, args).getString();
+    private record InfoRow(Component left, Component right) {
     }
 
-    private record InfoRow(String left, String right) {
+    private record DisplayInfoRow(FormattedCharSequence left, FormattedCharSequence right) {
     }
+
 }

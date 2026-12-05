@@ -79,19 +79,20 @@ public final class SessionTelemetryTracker implements LoadingTelemetryTracker {
                 (int) Math.floor(anchor.z()),
                 phaseLabel,
                 multiplayer,
-                diving
+                diving,
+                ChunkGenerationProgressTracker.snapshot()
         );
     }
 
     private String formatDimension(ResourceKey<Level> dimension) {
         if (Level.OVERWORLD.equals(dimension)) {
-            return "Overworld";
+            return "hud.aerial.dimension.overworld";
         }
         if (Level.NETHER.equals(dimension)) {
-            return "The Nether";
+            return "hud.aerial.dimension.nether";
         }
         if (Level.END.equals(dimension)) {
-            return "The End";
+            return "hud.aerial.dimension.end";
         }
         String path = dimension.location().getPath().replace('_', ' ');
         if (path.isEmpty()) {

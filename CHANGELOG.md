@@ -2,6 +2,7 @@
 
 - Fixed caves visibility and chunk updates causing missing chunks (#2)
 - Compact HUD information rows when metrics are disabled (#1)
+- Show completed generation stages in one compact line and keep HUD data fresh between world loads
 
 ---
 
