@@ -2,6 +2,7 @@
 
 - Changed project name/slug to Aerial
 
+---
 
 # v0.0.1
 

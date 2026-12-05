@@ -13,7 +13,6 @@ public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
     private static final int GRID_SHIFT = 5;
     private static final int LAYER_SIZE = GRID_SIZE * GRID_SIZE;
     private static final int LAYER_SHIFT = 10;
-    private static final int MAX_PROPAGATION_DEPTH = 40;
     private static final int INITIAL_QUEUE_CAPACITY = 4096;
 
     @Override
@@ -99,14 +98,8 @@ public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
             }
         }
 
-        int maxStoredDepth = MAX_PROPAGATION_DEPTH + 1;
         while (head < tail) {
             int cellIdx = queue[head++];
-            int nextDepth = depth[cellIdx] + 1;
-            if (nextDepth > maxStoredDepth) {
-                continue;
-            }
-
             int gy = cellIdx >>> LAYER_SHIFT;
             int rem = cellIdx & (LAYER_SIZE - 1);
             int gz = rem >>> GRID_SHIFT;
@@ -118,7 +111,7 @@ public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
             if (gx > 0) {
                 int nIdx = cellIdx - 1;
                 if (depth[nIdx] == 0 && !neighborhood.isOpaqueFullCubeLocal(lx - 1, worldY, lz, scratch)) {
-                    depth[nIdx] = (byte) nextDepth;
+                    depth[nIdx] = 2;
                     if (tail == queue.length) {
                         queue = Arrays.copyOf(queue, queue.length << 1);
                     }
@@ -128,7 +121,7 @@ public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
             if (gx < GRID_SIZE - 1) {
                 int nIdx = cellIdx + 1;
                 if (depth[nIdx] == 0 && !neighborhood.isOpaqueFullCubeLocal(lx + 1, worldY, lz, scratch)) {
-                    depth[nIdx] = (byte) nextDepth;
+                    depth[nIdx] = 2;
                     if (tail == queue.length) {
                         queue = Arrays.copyOf(queue, queue.length << 1);
                     }
@@ -138,7 +131,7 @@ public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
             if (gz > 0) {
                 int nIdx = cellIdx - GRID_SIZE;
                 if (depth[nIdx] == 0 && !neighborhood.isOpaqueFullCubeLocal(lx, worldY, lz - 1, scratch)) {
-                    depth[nIdx] = (byte) nextDepth;
+                    depth[nIdx] = 2;
                     if (tail == queue.length) {
                         queue = Arrays.copyOf(queue, queue.length << 1);
                     }
@@ -148,7 +141,7 @@ public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
             if (gz < GRID_SIZE - 1) {
                 int nIdx = cellIdx + GRID_SIZE;
                 if (depth[nIdx] == 0 && !neighborhood.isOpaqueFullCubeLocal(lx, worldY, lz + 1, scratch)) {
-                    depth[nIdx] = (byte) nextDepth;
+                    depth[nIdx] = 2;
                     if (tail == queue.length) {
                         queue = Arrays.copyOf(queue, queue.length << 1);
                     }
@@ -158,7 +151,7 @@ public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
             if (gy > 0) {
                 int nIdx = cellIdx - LAYER_SIZE;
                 if (depth[nIdx] == 0 && !neighborhood.isOpaqueFullCubeLocal(lx, worldY - 1, lz, scratch)) {
-                    depth[nIdx] = (byte) nextDepth;
+                    depth[nIdx] = 2;
                     if (tail == queue.length) {
                         queue = Arrays.copyOf(queue, queue.length << 1);
                     }
@@ -168,7 +161,7 @@ public final class ExteriorVisibilitySolver implements ChunkVisibilitySolver {
             if (gy < maxSolidGy) {
                 int nIdx = cellIdx + LAYER_SIZE;
                 if (depth[nIdx] == 0 && !neighborhood.isOpaqueFullCubeLocal(lx, worldY + 1, lz, scratch)) {
-                    depth[nIdx] = (byte) nextDepth;
+                    depth[nIdx] = 2;
                     if (tail == queue.length) {
                         queue = Arrays.copyOf(queue, queue.length << 1);
                     }

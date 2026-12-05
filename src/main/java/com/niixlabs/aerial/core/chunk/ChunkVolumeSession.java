@@ -74,23 +74,20 @@ public final class ChunkVolumeSession implements ChunkVolumeSink, ChunkVolumeSou
             return;
         }
         long key = ChunkPos.asLong(snapshot.chunkX(), snapshot.chunkZ());
-        boolean[] flags = new boolean[2];
+        boolean[] accepted = new boolean[1];
         snapshots.compute(key, (k, existing) -> {
             if (existing != null && snapshot.statusIndex() < existing.statusIndex()) {
                 return existing;
             }
-            flags[0] = true;
-            flags[1] = existing == null;
+            accepted[0] = true;
             return snapshot;
         });
-        if (flags[0]) {
+        if (accepted[0]) {
             enqueueKey(key);
-            if (flags[1]) {
-                enqueueIfPresent(snapshot.chunkX() + 1, snapshot.chunkZ());
-                enqueueIfPresent(snapshot.chunkX() - 1, snapshot.chunkZ());
-                enqueueIfPresent(snapshot.chunkX(), snapshot.chunkZ() + 1);
-                enqueueIfPresent(snapshot.chunkX(), snapshot.chunkZ() - 1);
-            }
+            enqueueIfPresent(snapshot.chunkX() + 1, snapshot.chunkZ());
+            enqueueIfPresent(snapshot.chunkX() - 1, snapshot.chunkZ());
+            enqueueIfPresent(snapshot.chunkX(), snapshot.chunkZ() + 1);
+            enqueueIfPresent(snapshot.chunkX(), snapshot.chunkZ() - 1);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.niixlabs.aerial.client.rendering;
 
+import com.mojang.logging.LogUtils;
 import com.niixlabs.aerial.api.chunk.ChunkVolumeSnapshot;
 import com.niixlabs.aerial.api.chunk.ChunkVolumeSource;
 import com.niixlabs.aerial.api.rendering.AsyncMeshPipeline;
@@ -14,14 +15,20 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.world.level.ChunkPos;
+import org.slf4j.Logger;
 
 public final class ThreadedChunkMeshPipeline implements AsyncMeshPipeline {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_PENDING_TASKS = 48;
+    private static final int MAX_COMPILE_ATTEMPTS = 3;
 
     private final ChunkGeometryCompiler compiler;
     private final ExecutorService executor;
     private final ConcurrentLinkedQueue<CompiledChunkGeometry> completedQueue = new ConcurrentLinkedQueue<>();
-    private final Set<Long> inFlightKeys = ConcurrentHashMap.newKeySet();
+    private final ConcurrentHashMap<Long, Integer> inFlightEpochs = new ConcurrentHashMap<>();
+    private final Set<Long> deferredKeys = ConcurrentHashMap.newKeySet();
+    private final ConcurrentLinkedQueue<Long> deferredQueue = new ConcurrentLinkedQueue<>();
+    private final ConcurrentHashMap<Long, Integer> failedAttempts = new ConcurrentHashMap<>();
     private final AtomicInteger pendingTasks = new AtomicInteger(0);
     private final AtomicInteger generationEpoch = new AtomicInteger(0);
 
@@ -40,19 +47,31 @@ public final class ThreadedChunkMeshPipeline implements AsyncMeshPipeline {
     @Override
     public void pumpDirtyChunks(ChunkVolumeSource source, int maxDispatch) {
         int availableSlots = MAX_PENDING_TASKS - pendingTasks.get();
-        if (availableSlots <= 0) {
+        int dispatchBudget = Math.min(maxDispatch, availableSlots);
+        if (dispatchBudget <= 0) {
             return;
         }
-        int dispatchCount = Math.min(maxDispatch, availableSlots);
         int epoch = generationEpoch.get();
+        int dispatched = 0;
 
-        for (ChunkVolumeSnapshot snapshot : source.pollDirtyChunks(dispatchCount)) {
+        for (ChunkVolumeSnapshot snapshot : source.pollDirtyChunks(dispatchBudget)) {
             long key = ChunkPos.asLong(snapshot.chunkX(), snapshot.chunkZ());
-            if (!inFlightKeys.add(key)) {
-                continue;
+            if (dispatch(snapshot, source, key, epoch)) {
+                dispatched++;
             }
-            pendingTasks.incrementAndGet();
-            executor.execute(() -> compileTask(snapshot, source, key, epoch));
+        }
+
+        int deferredToCheck = deferredQueue.size();
+        while (dispatched < dispatchBudget && deferredToCheck-- > 0) {
+            Long key = deferredQueue.poll();
+            if (key == null) {
+                break;
+            }
+            deferredKeys.remove(key);
+            ChunkVolumeSnapshot snapshot = source.findSnapshot(ChunkPos.getX(key), ChunkPos.getZ(key));
+            if (snapshot != null && dispatch(snapshot, source, key, epoch)) {
+                dispatched++;
+            }
         }
     }
 
@@ -72,7 +91,10 @@ public final class ThreadedChunkMeshPipeline implements AsyncMeshPipeline {
     @Override
     public void reset() {
         generationEpoch.incrementAndGet();
-        inFlightKeys.clear();
+        inFlightEpochs.clear();
+        deferredKeys.clear();
+        deferredQueue.clear();
+        failedAttempts.clear();
         drainCompleted();
     }
 
@@ -93,11 +115,52 @@ public final class ThreadedChunkMeshPipeline implements AsyncMeshPipeline {
                 geometry.close();
                 return;
             }
+            failedAttempts.remove(key);
             completedQueue.offer(geometry);
-        } catch (Throwable ignored) {
+        } catch (RuntimeException exception) {
+            if (epoch != generationEpoch.get()) {
+                return;
+            }
+            int attempts = failedAttempts.merge(key, 1, Integer::sum);
+            if (attempts < MAX_COMPILE_ATTEMPTS && epoch == generationEpoch.get()) {
+                LOGGER.warn(
+                        "Failed to compile chunk ({}, {}) on attempt {}/{}",
+                        snapshot.chunkX(),
+                        snapshot.chunkZ(),
+                        attempts,
+                        MAX_COMPILE_ATTEMPTS,
+                        exception
+                );
+                defer(key);
+            } else {
+                failedAttempts.remove(key);
+                LOGGER.error(
+                        "Giving up compiling chunk ({}, {}) after {} attempts",
+                        snapshot.chunkX(),
+                        snapshot.chunkZ(),
+                        attempts,
+                        exception
+                );
+            }
         } finally {
-            inFlightKeys.remove(key);
+            inFlightEpochs.remove(key, epoch);
             pendingTasks.decrementAndGet();
+        }
+    }
+
+    private boolean dispatch(ChunkVolumeSnapshot snapshot, ChunkVolumeSource source, long key, int epoch) {
+        if (inFlightEpochs.putIfAbsent(key, epoch) != null) {
+            defer(key);
+            return false;
+        }
+        pendingTasks.incrementAndGet();
+        executor.execute(() -> compileTask(snapshot, source, key, epoch));
+        return true;
+    }
+
+    private void defer(long key) {
+        if (deferredKeys.add(key)) {
+            deferredQueue.offer(key);
         }
     }
 
