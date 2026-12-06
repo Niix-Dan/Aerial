@@ -1,38 +1,53 @@
-**Aerial** is a client-side NeoForge mod for Minecraft 1.21.1 that replaces the default world loading and terrain receiving screens with a live 3D top-down view of your world as chunks generate and load.
+<div align="center">
 
-![Main Showcase](docs/images/showcase.gif)
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:18181b,100:27272a&height=140&section=header&text=Aerial&fontSize=48&fontColor=ffffff&fontAlignY=42&desc=Live%203D%20world%20loading%20for%20Minecraft&descAlignY=68&descSize=16" alt="Aerial" />
 
-## Features
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-2e7d32?style=flat-square&logo=minecraft&logoColor=white)](https://modrinth.com)
+[![NeoForge](https://img.shields.io/badge/Loader-NeoForge-c62828?style=flat-square)](https://neoforged.net)
+[![Environment](https://img.shields.io/badge/Side-Client--Only-1565c0?style=flat-square)](#)
 
-- **Real-Time 3D World Loading:** Watch actual 3D terrain, trees, water, and caves appear around your spawn point instead of the vanilla square progress grid.
-- **Cinematic Dive Transition:** Replaces the "Loading terrain" screen with a smooth camera dive and crossfade directly into first-person view (can be disabled in config).
-- **Singleplayer & Multiplayer:** Works in Singleplayer worlds and on any Multiplayer server (including vanilla) without requiring the mod on the server.
-- **Multi-Dimension Support:** Anchors to your saved position across the Overworld, The End, and The Nether, with an automatic ceiling cutaway for dimensions with bedrock roofs.
-- **Modpack-Ready HUD & Camera Preview:** Fully customizable overlay with screen anchors, pixel offsets, ARGB hex colors, and telemetry metrics. Preview the HUD and tune the orbit/cinematic camera over a synthetic 3D flat world without creating a world. Includes a built-in Tips Editor supporting `.txt` import and export.
+</div>
+
+---
+
+Aerial replaces Minecraft's static world loading and terrain receiving screens with a live 3D top-down view of chunks generating and meshing around your position. Once loading completes, the camera dives smoothly into first-person view.
+
+It runs strictly on the client. No server-side installation is required, and it works on vanilla and modded multiplayer servers alike.
+
+<div align="center">
+  <img src="docs/images/showcase.gif" alt="Aerial 3D World Loading" width="85%" />
+</div>
+
+## Overview
+
+- **Live 3D Chunk Rendering:** Builds and renders actual terrain, water, vegetation, and cave geometry around your spawn or last saved coordinates during world generation and server login.
+- **First-Person Dive Transition:** Smoothly interpolates the camera from orbit down into your player's eye position with a configurable crossfade. Can be disabled for an instant cut.
+- **Nether Ceiling Cutaway:** Automatically slices away the upper bedrock layer and netherrack ceiling in roofed dimensions so you can see the interior terrain instead of a flat ceiling.
+- **Multiplayer Thresholds:** Supports server logins and dimension transfers with configurable delay thresholds so fast transitions do not trigger unnecessary animations.
+- **Live Config Sandbox:** The in-game configuration screen renders a flat 3D preview world behind the UI, allowing you to adjust camera orbit, fog, and HUD placement without loading a save. Includes a built-in tips editor with `.txt` import/export.
 
 ## Screenshots
 
-|          World Generation (Overworld)           |         Ceiling Cutaway (Nether)          |
-|:-----------------------------------------------:|:-----------------------------------------:|
+| Overworld Generation | Nether Ceiling Cutaway |
+| :---: | :---: |
 | ![Overworld Loading](docs/images/overworld.png) | ![Nether Cutaway](docs/images/nether.png) |
 
-|          In-Game Configuration           |                 Tips Editor                 |
-|:----------------------------------------:|:-------------------------------------------:|
-| ![Config Screen](docs/images/config.png) | ![Tips Editor](docs/images/tips_editor.png) |
+| In-Game Config | Live Camera & HUD Preview |
+| :---: | :---: |
+| ![Config Screen](docs/images/config.png) | ![Config Preview](docs/images/config_preview.png) |
 
 ## Configuration
 
-Access the configuration menu in-game via **Mods > Aerial > Config**, or edit `config/aerial-client.toml` directly.
+Settings can be changed in-game under **Mods > Aerial > Config** or by editing `config/aerial-client.toml`.
 
-| Tab | Options |
-| :--- | :--- |
-| **General** | Toggle Singleplayer/Multiplayer, toggle camera dive animation, chunk capture radius, Nether ceiling cutaway & height offset, and Multiplayer showcase thresholds. |
-| **Camera** | Orbit speed (set to `0` for a static angle), open & cutaway orbit radius, minimum altitude, height clearance above player, orbit FOV, dive duration, and crossfade start point. |
-| **Render** | Background mesh dispatch/frame, GPU uploads/frame, underground depth margin, max view distance, fog start/end distances, and custom sky color (Hex). |
-| **HUD** | Toggle HUD, hide during dive, 9 screen anchors, X/Y pixel offsets, panel width, scale, background/border toggles, and ARGB hex colors for all elements. |
-| **Infos** | Custom header, phase label, progress bar, percentage, a compact one-line summary of completed world-generation stages, 3D mesh chunk count, chunk rate (`ch/s`), elapsed time, ETA, dimension, coordinates, RAM usage, FPS, and rotating tips. |
+<details>
+<summary>Configuration Categories</summary>
+<br>
 
-### Rotating Tips (For Modpack Creators)
-From the **Infos** tab, open the **Tips Editor** to add, edit, or reorder tips displayed during loading. You can also import and export tip lists as plain `.txt` files (one tip per line).
+- **General:** Singleplayer/multiplayer toggles, dive animation toggle, chunk capture radius, Nether ceiling cutaway height offset, and multiplayer activation thresholds.
+- **Camera:** Orbit speed (`0` for static), open and cutaway orbit radii, minimum altitude, player clearance, orbit FOV, dive duration, and crossfade timing.
+- **Render:** Background mesh jobs per frame, GPU uploads per frame, cave depth margin, max view distance, fog start/end distances, and custom sky hex color.
+- **HUD:** Overlay toggle, hide-during-dive toggle, 9 screen anchors, X/Y pixel offsets, panel width, scale, background/border toggles, and ARGB hex colors.
+- **Infos:** Custom header, phase label, progress bar, percentage, compact stage summary, loaded 3D mesh count, chunk rate (`ch/s`), elapsed time, ETA, dimension, coordinates, RAM usage, FPS, and rotating tips.
 
-> **Client-Side Only:** Aerial is not required on servers and will not block connections to vanilla or modded multiplayer servers.
+</details>
